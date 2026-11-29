@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { readMetaContext, sendMetaLead } from "@/lib/metaCapi";
+import { signContactId } from "@/lib/leadAnswers";
 
 /**
  * POST /api/book-call — receives the "Book a call" form and forwards the lead
@@ -278,7 +279,10 @@ export async function POST(req: Request) {
       const contactId = await upsertContact(token, locationId, lead);
       console.log(`[book-call] delivered via contacts API (${lead.email || lead.phone}): contact ${contactId ?? "id unknown"}`);
       reportToMeta();
-      return NextResponse.json({ ok: true, via: "contacts-api" });
+      // A signed handle so the /trades form can add its qualifying answers to
+      // this contact afterwards (see /api/trades-answers). Never the raw id alone.
+      const answersToken = contactId ? signContactId(contactId, token) : undefined;
+      return NextResponse.json({ ok: true, via: "contacts-api", answersToken });
     }
     console.error("[book-call] NOT DELIVERED: no GHL_WEBHOOK_URL and no GHL_API_TOKEN + GHL_LOCATION_ID");
 

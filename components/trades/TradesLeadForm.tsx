@@ -1,22 +1,27 @@
 "use client";
 
 /**
- * TradesLeadForm — the /trades landing page's own lead form, for people
+ * TradesLeadForm: the /trades landing page's own lead form, for people
  * arriving from the Meta ads.
  *
- * One screen, four fields: business name, trade, name and phone number. No
- * email and no call to book, so the ask is as small as possible: Jack gets in
- * touch after they submit. Fields carry autocomplete hints so phones and
- * browsers can fill them in. Inputs are 16px so iOS doesn't zoom on focus.
+ * Step 1 is four fields: business name, trade, name and phone number. Sending
+ * it saves the lead in GoHighLevel straight away (/api/book-call), so nobody
+ * is lost to the questions that follow. Step 2 asks five quick tap questions
+ * (job value, turnover, team, marketing, timing) that go onto the same GHL
+ * contact (/api/trades-answers) so Jack knows who he's calling and Jakzwite HQ
+ * can score the lead against the ideal client. They can skip it. Step 3 says
+ * thanks and, unless they're just looking, shows the GHL booking calendar so
+ * they can pick a call time.
  *
- * Submits to /api/book-call (→ GoHighLevel). The answers go in `industry` and
- * `message` (a note on the contact), `interest` adds a "Trades lead
- * generation" tag alongside the default booking tags, and any UTM tags from
- * the ad link are added to the note so you can see which ad a lead came from.
+ * Fields carry autocomplete hints so phones and browsers can fill them in.
+ * Inputs are 16px so iOS doesn't zoom on focus. `interest` adds a "Trades lead
+ * generation" tag, and any UTM tags from the ad link go in the note so you can
+ * see which ad a lead came from.
  */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
+import { QUESTIONS, type Answers } from "@/lib/leadQuestions";
 
 const SOURCE = "Meta ads: trades landing page";
 const INTEREST = "Trades lead generation";
@@ -36,8 +41,18 @@ const TRADES = [
 /** The number Jack calls trades leads from, so they know to pick up. */
 const CALL_FROM = "07710206066";
 
+/**
+ * The GHL "Integrate AI meeting" calendar's booking page. It only offers the
+ * next 4 working days and a few set slots a day (the "Ad lead call slots"
+ * schedule in GHL). NEXT_PUBLIC_TRADES_BOOKING_URL overrides it; set it to
+ * "off" for no booking step.
+ */
+const BOOKING_ENV = process.env.NEXT_PUBLIC_TRADES_BOOKING_URL?.trim();
+const BOOKING_URL = BOOKING_ENV === "off" ? "" : BOOKING_ENV || "https://api.leadconnectorhq.com/widget/bookings/integrate-ai-meeting";
+const JUST_LOOKING = "Just looking for now";
+
 type Contact = { business: string; trade: string; name: string; phone: string };
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "questions" | "saving" | "success" | "error";
 
 /** Loose on format, strict on "is there actually a number here". */
 const isPhone = (v: string) => (v.match(/\d/g) || []).length >= 10;
@@ -66,6 +81,8 @@ export function TradesLeadForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  const [answers, setAnswers] = useState<Answers>({});
+  const answersToken = useRef<string | null>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -83,7 +100,7 @@ export function TradesLeadForm() {
   // After a successful send, move focus to the thank-you heading (for screen
   // readers and keyboards) and keep the card in view on phones.
   useEffect(() => {
-    if (status !== "success") return;
+    if (status !== "success" && status !== "questions") return;
     headingRef.current?.focus({ preventScroll: true });
     const top = cardRef.current?.getBoundingClientRect().top ?? 0;
     if (top < 0) cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -150,32 +167,126 @@ export function TradesLeadForm() {
       // event id stops Meta counting it twice.
       metaSetUserData({ phone: contact.phone, firstName, lastName: rest.join(" ") });
       metaTrack("Lead", { content_name: SOURCE, content_category: trade }, metaEventId);
-      setStatus("success");
+      answersToken.current = typeof json.answersToken === "string" ? json.answersToken : null;
+      setStatus(answersToken.current ? "questions" : "success");
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
   }
 
+  async function saveAnswers(skip = false) {
+    if (status === "saving") return;
+    const given = Object.keys(answers).length;
+    if (skip || !given || !answersToken.current) {
+      track("lead_questions", { form: "trades_lead", answered: 0 });
+      setStatus("success");
+      return;
+    }
+    setStatus("saving");
+    try {
+      await fetch("/api/trades-answers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answersToken: answersToken.current, answers }),
+      });
+    } catch {
+      // The lead is already saved; the answers are a bonus, so carry on either way.
+    }
+    track("lead_questions", { form: "trades_lead", answered: given });
+    setStatus("success");
+  }
+
   const firstName = contact.name.trim().split(/\s+/)[0];
+  const allAnswered = QUESTIONS.every((q) => answers[q.key]);
+  const showBooking = !!BOOKING_URL && answers.start_timescale !== JUST_LOOKING;
+  // Pre-fill the booking form with what they've already typed.
+  const bookingSrc = (() => {
+    if (!BOOKING_URL) return "";
+    const u = new URL(BOOKING_URL);
+    const [first, ...last] = contact.name.trim().split(/\s+/);
+    if (first) u.searchParams.set("first_name", first);
+    if (last.length) u.searchParams.set("last_name", last.join(" "));
+    if (contact.phone.trim()) u.searchParams.set("phone", contact.phone.trim());
+    return u.toString();
+  })();
 
   return (
     <div
       ref={cardRef}
       className="scroll-mt-4 rounded-[1.4rem] border border-line bg-card p-4 shadow-[0_40px_90px_-50px_rgba(27,26,22,0.45),0_2px_6px_-2px_rgba(27,26,22,0.06)] sm:p-7"
     >
-      {status === "success" ? (
+      {status === "questions" || status === "saving" ? (
+        <div>
+          <p className="text-[0.82rem] font-medium text-ink-3">Got your details{firstName ? `, ${firstName}` : ""}. Last bit, five taps.</p>
+          <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-1 text-[1.3rem] font-medium leading-tight text-ink sm:text-[1.45rem]">
+            So I can come prepared
+          </h3>
+          <div className="mt-4 grid gap-4">
+            {QUESTIONS.map((q) => (
+              <fieldset key={q.key}>
+                <legend className={label}>{q.label}</legend>
+                <div className="flex flex-wrap gap-1.5">
+                  {q.options.map((o) => {
+                    const on = answers[q.key] === o;
+                    return (
+                      <button
+                        key={o}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setAnswers((a) => ({ ...a, [q.key]: o }))}
+                        className={`min-h-[2.6rem] rounded-full border px-3.5 py-2 text-[0.9rem] transition-colors duration-200 ${on ? "border-ink bg-ink text-paper" : "border-line bg-white text-ink hover:border-ink"}`}
+                      >
+                        {o}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+            <button
+              type="button"
+              onClick={() => saveAnswers()}
+              disabled={status === "saving" || !allAnswered}
+              className="group mt-1 inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-full bg-ink px-7 py-4 text-base font-medium text-paper transition-colors duration-300 hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {status === "saving" ? "Saving…" : "Done"}
+              {status !== "saving" && (
+                <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+              )}
+            </button>
+            <button type="button" onClick={() => saveAnswers(true)} className="-mt-1 text-[0.85rem] text-ink-3 underline underline-offset-2 hover:text-ink">
+              Skip, just call me
+            </button>
+          </div>
+        </div>
+      ) : status === "success" ? (
         <div role="status" aria-live="polite">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper">
             <Check className="h-5 w-5" />
           </span>
           <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-5 text-[1.6rem] font-medium leading-tight text-ink">
-            Thanks{firstName ? `, ${firstName}` : ""}. I&apos;ll be in touch.
+            {showBooking ? "Pick a time for a quick call" : `Thanks${firstName ? `, ${firstName}` : ""}. I'll be in touch.`}
           </h3>
-          <p className="mt-3 leading-relaxed text-ink-2">
-            I&apos;ll call you on <span className="font-medium text-ink">{contact.phone.trim()}</span> from{" "}
-            <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>, so save it if you like.
-          </p>
+          {showBooking ? (
+            <>
+              <p className="mt-3 leading-relaxed text-ink-2">
+                15 minutes on the phone to see if it fits your business. Or leave it and I&apos;ll call you from{" "}
+                <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>.
+              </p>
+              <iframe
+                src={bookingSrc}
+                title="Book a call with Jack"
+                loading="lazy"
+                className="mt-4 h-[780px] w-full rounded-xl border border-line bg-white sm:h-[660px]"
+              />
+            </>
+          ) : (
+            <p className="mt-3 leading-relaxed text-ink-2">
+              I&apos;ll call you on <span className="font-medium text-ink">{contact.phone.trim()}</span> from{" "}
+              <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>, so save it if you like.
+            </p>
+          )}
           <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-3">Jack, Integrate</p>
         </div>
       ) : (
