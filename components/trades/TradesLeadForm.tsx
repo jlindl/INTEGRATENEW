@@ -10,8 +10,8 @@
  * (job value, turnover, team, marketing, timing) that go onto the same GHL
  * contact (/api/trades-answers) so Jack knows who he's calling and Jakzwite HQ
  * can score the lead against the ideal client. They can skip it. Step 3 says
- * thanks and, when NEXT_PUBLIC_TRADES_BOOKING_URL is set and they're not just
- * looking, shows the booking calendar so they can pick a call time.
+ * thanks and, unless they're just looking, shows the GHL booking calendar so
+ * they can pick a call time.
  *
  * Fields carry autocomplete hints so phones and browsers can fill them in.
  * Inputs are 16px so iOS doesn't zoom on focus. `interest` adds a "Trades lead
@@ -41,8 +41,14 @@ const TRADES = [
 /** The number Jack calls trades leads from, so they know to pick up. */
 const CALL_FROM = "07710206066";
 
-/** A GHL booking widget link (e.g. https://api.leadconnectorhq.com/widget/booking/<calendar id>). Unset: no booking step. */
-const BOOKING_URL = process.env.NEXT_PUBLIC_TRADES_BOOKING_URL?.trim() || "";
+/**
+ * The GHL "Integrate AI meeting" calendar's booking page. It only offers the
+ * next 4 working days and a few set slots a day (the "Ad lead call slots"
+ * schedule in GHL). NEXT_PUBLIC_TRADES_BOOKING_URL overrides it; set it to
+ * "off" for no booking step.
+ */
+const BOOKING_ENV = process.env.NEXT_PUBLIC_TRADES_BOOKING_URL?.trim();
+const BOOKING_URL = BOOKING_ENV === "off" ? "" : BOOKING_ENV || "https://api.leadconnectorhq.com/widget/bookings/integrate-ai-meeting";
 const JUST_LOOKING = "Just looking for now";
 
 type Contact = { business: string; trade: string; name: string; phone: string };
@@ -194,6 +200,16 @@ export function TradesLeadForm() {
   const firstName = contact.name.trim().split(/\s+/)[0];
   const allAnswered = QUESTIONS.every((q) => answers[q.key]);
   const showBooking = !!BOOKING_URL && answers.start_timescale !== JUST_LOOKING;
+  // Pre-fill the booking form with what they've already typed.
+  const bookingSrc = (() => {
+    if (!BOOKING_URL) return "";
+    const u = new URL(BOOKING_URL);
+    const [first, ...last] = contact.name.trim().split(/\s+/);
+    if (first) u.searchParams.set("first_name", first);
+    if (last.length) u.searchParams.set("last_name", last.join(" "));
+    if (contact.phone.trim()) u.searchParams.set("phone", contact.phone.trim());
+    return u.toString();
+  })();
 
   return (
     <div
@@ -259,10 +275,10 @@ export function TradesLeadForm() {
                 <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>.
               </p>
               <iframe
-                src={BOOKING_URL}
+                src={bookingSrc}
                 title="Book a call with Jack"
                 loading="lazy"
-                className="mt-4 h-[640px] w-full rounded-xl border border-line bg-white"
+                className="mt-4 h-[780px] w-full rounded-xl border border-line bg-white sm:h-[660px]"
               />
             </>
           ) : (
