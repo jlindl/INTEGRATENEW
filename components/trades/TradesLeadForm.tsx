@@ -19,6 +19,7 @@
  * see which ad a lead came from.
  */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { track as vercelTrack } from "@vercel/analytics";
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
 import { QUESTIONS, type Answers } from "@/lib/leadQuestions";
@@ -76,6 +77,19 @@ const Check = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
+/**
+ * Each step of the form as a Vercel custom event, so Jakzwite HQ can show where people drop out.
+ * The number keeps the steps in order on the HQ chart.
+ */
+const FORM_EVENT = "Trades form";
+function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered" | "3 Questions skipped" | "4 Booking shown") {
+  try {
+    vercelTrack(FORM_EVENT, { step });
+  } catch {
+    // Analytics must never break the form.
+  }
+}
+
 export function TradesLeadForm() {
   const [contact, setContact] = useState<Contact>({ business: "", trade: "", name: "", phone: "" });
   const [status, setStatus] = useState<Status>("idle");
@@ -110,6 +124,7 @@ export function TradesLeadForm() {
     if (!started.current) {
       started.current = true;
       track("form_start", { form: "trades_lead" });
+      formStep("1 Started");
     }
     setContact((c) => ({ ...c, [key]: value }));
   };
@@ -162,6 +177,7 @@ export function TradesLeadForm() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
       track("generate_lead", { form: "trades_lead", source: SOURCE, trade });
+      formStep("2 Details sent");
       // Browser copy of the Lead the ads optimise for (only if cookies were accepted).
       // The server sends it either way unless cookies were rejected; the shared
       // event id stops Meta counting it twice.
@@ -180,6 +196,7 @@ export function TradesLeadForm() {
     const given = Object.keys(answers).length;
     if (skip || !given || !answersToken.current) {
       track("lead_questions", { form: "trades_lead", answered: 0 });
+      formStep("3 Questions skipped");
       setStatus("success");
       return;
     }
@@ -194,6 +211,7 @@ export function TradesLeadForm() {
       // The lead is already saved; the answers are a bonus, so carry on either way.
     }
     track("lead_questions", { form: "trades_lead", answered: given });
+    formStep("3 Questions answered");
     setStatus("success");
   }
 
@@ -210,6 +228,13 @@ export function TradesLeadForm() {
     if (contact.phone.trim()) u.searchParams.set("phone", contact.phone.trim());
     return u.toString();
   })();
+
+  const bookingCounted = useRef(false);
+  useEffect(() => {
+    if (status !== "success" || !showBooking || bookingCounted.current) return;
+    bookingCounted.current = true;
+    formStep("4 Booking shown");
+  }, [status, showBooking]);
 
   return (
     <div
