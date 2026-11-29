@@ -16,7 +16,8 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  * Built to convert paid traffic: no nav. The only links out are the logo
  * below the fold and the footer (main site and legal pages), so nothing
  * competes with the form on the first screen. The first screen is only the VSL and the page's own four-field form
- * (TradesLeadForm), side by side on desktop and stacked on phones. Nothing else
+ * (TradesLeadForm, which then asks five tap questions to qualify the lead), side
+ * by side on desktop and stacked on phones. Nothing else
  * sits above the fold. Everything below answers the questions people have
  * before they hand over a number, with calls to action back to the form. There
  * is no call to book: Jack gets in touch after the form is sent. It is noindex
