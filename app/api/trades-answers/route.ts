@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyContactToken } from "@/lib/leadAnswers";
-import { QUESTIONS, cleanAnswers } from "@/lib/leadQuestions";
+import { cleanAnswers, questionsFor, type Funnel } from "@/lib/leadQuestions";
 
 /**
  * POST /api/trades-answers: the /trades form's second step. The lead is
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   const locationId = process.env.GHL_LOCATION_ID?.trim();
   if (!token || !locationId) return NextResponse.json({ ok: false, error: "Not configured." }, { status: 503 });
 
-  let data: { answersToken?: unknown; answers?: unknown };
+  let data: { answersToken?: unknown; answers?: unknown; funnel?: unknown };
   try {
     data = await req.json();
   } catch {
@@ -62,8 +62,9 @@ export async function POST(req: Request) {
   }
   const contactId = verifyContactToken(data.answersToken, token);
   if (!contactId) return NextResponse.json({ ok: false, error: "This form has expired. Please send it again." }, { status: 403 });
-  const answers = cleanAnswers(data.answers);
-  const given = QUESTIONS.filter((q) => answers[q.key]);
+  const funnel: Funnel = data.funnel === "ecommerce" ? "ecommerce" : "trades";
+  const answers = cleanAnswers(data.answers, funnel);
+  const given = questionsFor(funnel).filter((q) => answers[q.key]);
   if (!given.length) return NextResponse.json({ ok: true });
 
   let ids = await loadFieldIds(token, locationId);
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
     const note = await call(`${GHL_API_BASE}/contacts/${contactId}/notes`, {
       method: "POST",
       headers: HEADERS(token),
-      body: JSON.stringify({ body: `Trades landing page answers:\n\n${given.map((q) => `${q.field}: ${answers[q.key]}`).join("\n")}` }),
+      body: JSON.stringify({ body: `${funnel === "ecommerce" ? "Ecommerce" : "Trades"} landing page answers:\n\n${given.map((q) => `${q.field}: ${answers[q.key]}`).join("\n")}` }),
     });
     if (!note.ok) console.warn(`[trades-answers] note not added: GHL ${note.status}`);
     if (!res.ok && !note.ok) throw new Error("GHL refused both writes");
