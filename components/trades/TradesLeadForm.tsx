@@ -14,9 +14,9 @@
  * is told we'll call them, and we still do.
  *
  * Fields carry autocomplete hints so phones and browsers can fill them in.
- * Inputs are 16px so iOS doesn't zoom on focus. `interest` adds a "Trades lead
- * generation" tag, and any UTM tags from the ad link go in the note so you can
- * see which ad a lead came from.
+ * Inputs are 16px so iOS doesn't zoom on focus. The "Quote engine" tag marks
+ * the offer, and any UTM tags from the ad link go in the note so you can see
+ * which ad a lead came from.
  */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { track as vercelTrack } from "@vercel/analytics";
@@ -25,8 +25,12 @@ import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@
 import { QUESTIONS, isGoodFit, type Answers } from "@/lib/leadQuestions";
 
 const SOURCE = "Meta ads: trades landing page";
-const INTEREST = "Trades lead generation";
-/** Marks the lead as on The 90 Day Quote Engine, the offer Jakzwite HQ values the deal by. */
+/**
+ * Marks the lead as on The 90 Day Quote Engine: Jakzwite HQ values the deal by it, and the GHL
+ * workflow "Trades lead: instant thank-you SMS + email" starts on it (texts, then puts a deal in
+ * Sales Pipeline, New Lead). The old "Trades lead generation" tag is no longer added, so new
+ * leads don't also count as the retired Tradesmen campaign offer.
+ */
 const OFFER_TAG = "Quote engine";
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
@@ -159,7 +163,6 @@ export function TradesLeadForm() {
           email: contact.email.trim(),
           website: website || undefined,
           industry: "Kitchens and bathrooms",
-          interest: INTEREST,
           offerTag: OFFER_TAG,
           primaryFocus: "Lead generation",
           message,
