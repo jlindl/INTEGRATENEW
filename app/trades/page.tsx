@@ -10,17 +10,17 @@ import { Reveal } from "@/components/ui/Reveal";
 import { LEGAL_DOCS } from "@/lib/legalData";
 
 /**
- * /trades — the landing page for the Integrate Meta ads aimed at UK trades and
- * construction firms.
+ * /trades: the landing page for the Integrate Meta ads aimed at kitchen and
+ * bathroom fitting companies (The 90 Day Quote Engine, from January 2027).
  *
  * Built to convert paid traffic: no nav. The only links out are the logo
  * below the fold and the footer (main site and legal pages), so nothing
- * competes with the form on the first screen. The first screen is only the VSL and the page's own four-field form
+ * competes with the form on the first screen. The first screen is only the VSL and the page's own contact form
  * (TradesLeadForm, which then asks five tap questions to qualify the lead), side
  * by side on desktop and stacked on phones. Nothing else
  * sits above the fold. Everything below answers the questions people have
- * before they hand over a number, with calls to action back to the form. There
- * is no call to book: Jack gets in touch after the form is sent. It is noindex
+ * before they hand over a number, with calls to action back to the form. Good
+ * fits pick a call time after the questions; everyone else gets a call. It is noindex
  * because it repeats the lead generation service page.
  *
  * Copy is drawn from the lead generation hub (lib/serviceHubs.ts) and the VSL.
@@ -35,9 +35,9 @@ const POSTER_FILE = "Integrate_VSL-poster.jpg";
 const inPublic = (file: string) => fs.existsSync(path.join(process.cwd(), "public", file));
 
 export const metadata: Metadata = {
-  title: "A diary full of jobs worth quoting | Integrate",
+  title: "Booked visits from homeowners with a real budget | Integrate",
   description:
-    "Local Facebook and Instagram ads, an AI agent that answers every enquiry on WhatsApp in seconds, and qualified jobs booked into your diary. For UK trades and construction firms.",
+    "For kitchen and bathroom fitters: local Facebook and Instagram ads, an AI agent that answers enquiries on WhatsApp in seconds, and qualified homeowners booked into your diary.",
   alternates: { canonical: "/trades" },
   robots: { index: false, follow: true },
 };
@@ -74,19 +74,20 @@ const COMPARE = [
 ];
 
 const FIT = [
-  "You're a UK trade or construction firm with a set area you cover.",
-  "You want more higher-value jobs, not just more enquiries.",
-  "You've got room in the diary for more work, or will soon.",
+  "You fit kitchens, bathrooms or both, and sell direct to homeowners.",
+  "The jobs you want more of are worth £5k or more.",
+  "You've got a team with room for more work, not just you on your own.",
 ];
 
 const FAQS = [
   { q: "Are the leads shared with other firms?", a: "No. They come from ads run for your business, so every enquiry is yours." },
-  { q: "Do I need a website for this to work?", a: "No. The ads send people to an instant form inside Facebook or Instagram. A good website helps people who look you up afterwards, but it isn't needed to start." },
+  { q: "Do I need a website for this to work?", a: "No. Your ads send homeowners to an instant form inside Facebook or Instagram. A good website helps people who look you up afterwards, but it isn't needed to start." },
+  { q: "Do you guarantee jobs?", a: "No. We promise booked quotes, because closing the job is down to you. 20 in your first 90 days, or we keep working for free until you have them." },
   { q: "Will the AI agent pretend to be me?", a: "It replies in your business's name and tone, asks the qualifying questions you agree on, and hands over to you for anything it shouldn't answer." },
   { q: "Does it use my WhatsApp number?", a: "It runs on a WhatsApp Business number set up for your business, so customers see your business name. You can step in and take over any conversation." },
   { q: "Can it book into my existing calendar?", a: "Yes. It books into the calendar you already use, and only into the times you make available." },
-  { q: "How much should I spend on ads?", a: "It depends on your area, your trade and the jobs you want. We talk it through when I get in touch, and nothing is spent until we've agreed a plan." },
-  { q: "How quickly can it be set up?", a: "It depends on your trade, area and calendar. Send your details and I'll get in touch with a clear answer for your business." },
+  { q: "How much should I spend on ads?", a: "At least £30 a day, paid straight to Meta from your own ad account. The right amount depends on your area and the jobs you want, and we agree it with you before anything is spent." },
+  { q: "How quickly can it be set up?", a: "We aim to have your ads live within 3 days of getting your onboarding form back, once you've approved the creatives." },
 ];
 
 const eyebrow = "font-mono text-[0.72rem] uppercase tracking-[0.14em] text-ink-3";
@@ -139,10 +140,10 @@ export default function TradesPage() {
             <LogoMark className="h-7 w-7" />
             <span className="font-display-tuned text-lg font-medium text-ink">Integrate</span>
           </a>
-          <p className={`${eyebrow} mt-8`}>For UK trades and construction firms</p>
+          <p className={`${eyebrow} mt-8`}>For kitchen and bathroom fitters</p>
           <h1 id="hero-title" className="font-display-tuned mt-4 text-[clamp(2.4rem,8vw,4.4rem)] font-medium leading-[1.02] tracking-[-0.01em] text-ink">
-            A diary full of jobs <br />
-            <span className={italic}>worth quoting.</span>
+            Booked visits from homeowners <br />
+            <span className={italic}>with a real budget.</span>
           </h1>
           <p className="mt-5 max-w-[52ch] text-[1.06rem] leading-relaxed text-ink-2 sm:text-[1.12rem]">
             We run local Facebook and Instagram ads for your business, answer every enquiry on
@@ -152,8 +153,11 @@ export default function TradesPage() {
           <p className="mt-5 flex max-w-[52ch] items-start gap-2.5 rounded-2xl border border-line bg-card/70 px-4 py-3 text-[0.98rem] leading-snug text-ink-2">
             <Tick className="mt-0.5 text-[#2f9e6b]" />
             <span>
-              <strong className="font-medium text-ink">10 booked quotes in your first 30 days.</strong> If we
-              miss, we keep working without charging our fee until you have them.
+              <strong className="font-medium text-ink">20 booked quotes in your first 90 days.</strong> If we
+              miss, we keep working for free until you have them. A booked quote is a homeowner in your
+              area with a job of £5k or more, booked into your calendar. It needs at least £30 a day of ad
+              spend paid to Meta, creatives approved within 48 hours, and you turning up to the quotes. The
+              90 days start when your ads go live.
             </span>
           </p>
         </Reveal>
@@ -178,7 +182,7 @@ export default function TradesPage() {
               Where the work <span className={italic}>comes from now.</span>
             </h2>
             <p className="mt-5 max-w-[44ch] leading-relaxed text-ink-2">
-              Most trades don&apos;t need more clicks. They need more of the right enquiries,
+              Most fitters don&apos;t need more clicks. They need more of the right enquiries,
               answered quickly, from people in the area they actually cover.
             </p>
           </Reveal>
@@ -333,7 +337,7 @@ export default function TradesPage() {
               More of the right jobs, <span className="whitespace-nowrap italic text-[#a5a8f6]">booked in for you.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-[44ch] leading-relaxed text-mist">
-              Four quick details and I&apos;ll be in touch.
+              Your details and five quick taps. We&apos;ll take it from there.
             </p>
             <a
               href="#get-started"

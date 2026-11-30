@@ -66,7 +66,14 @@ export async function POST(req: Request) {
   const given = QUESTIONS.filter((q) => answers[q.key]);
   if (!given.length) return NextResponse.json({ ok: true });
 
-  const ids = await loadFieldIds(token, locationId);
+  let ids = await loadFieldIds(token, locationId);
+  // A field made in GHL after this instance cached the list: look again once.
+  if (given.some((q) => !ids.has(q.field.toLowerCase()))) {
+    fieldIds = null;
+    ids = await loadFieldIds(token, locationId);
+    const missing = given.filter((q) => !ids.has(q.field.toLowerCase())).map((q) => q.field);
+    if (missing.length) console.warn(`[trades-answers] GHL has no contact field named: ${missing.join(", ")}. Make them in GHL so Jakzwite HQ can score the lead.`);
+  }
   const customFields = given.map((q) => {
     const id = ids.get(q.field.toLowerCase());
     return id ? { id, field_value: answers[q.key] } : { key: q.key, field_value: answers[q.key] };

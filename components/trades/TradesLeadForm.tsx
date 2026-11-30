@@ -4,14 +4,14 @@
  * TradesLeadForm: the /trades landing page's own lead form, for people
  * arriving from the Meta ads.
  *
- * Step 1 is four fields: business name, trade, name and phone number. Sending
- * it saves the lead in GoHighLevel straight away (/api/book-call), so nobody
- * is lost to the questions that follow. Step 2 asks five quick tap questions
- * (job value, turnover, team, marketing, timing) that go onto the same GHL
- * contact (/api/trades-answers) so Jack knows who he's calling and Jakzwite HQ
- * can score the lead against the ideal client. They can skip it. Step 3 says
- * thanks and, unless they're just looking, shows the GHL booking calendar so
- * they can pick a call time.
+ * Step 1 is the contact details: business name, name, mobile, email and
+ * website (optional). Sending it saves the lead in GoHighLevel straight away
+ * (/api/book-call), so nobody is lost to the questions that follow. Step 2 asks
+ * five tap questions (what they do, job value, turnover, team, where jobs come
+ * from) that go onto the same GHL contact (/api/trades-answers) so Jakzwite HQ
+ * can score the lead against the ideal client. All five are needed. Step 3
+ * shows the GHL booking calendar to good fits only (isGoodFit); everyone else
+ * is told we'll call them, and we still do.
  *
  * Fields carry autocomplete hints so phones and browsers can fill them in.
  * Inputs are 16px so iOS doesn't zoom on focus. `interest` adds a "Trades lead
@@ -22,41 +22,31 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { track as vercelTrack } from "@vercel/analytics";
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
-import { QUESTIONS, type Answers } from "@/lib/leadQuestions";
+import { QUESTIONS, isGoodFit, type Answers } from "@/lib/leadQuestions";
 
 const SOURCE = "Meta ads: trades landing page";
 const INTEREST = "Trades lead generation";
+/** Marks the lead as on The 90 Day Quote Engine, the offer Jakzwite HQ values the deal by. */
+const OFFER_TAG = "Quote engine";
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
-
-const TRADES = [
-  "Builder or extensions",
-  "Roofing",
-  "Kitchens and bathrooms",
-  "Landscaping and fencing",
-  "Electrical",
-  "Plumbing and heating",
-  "Windows and doors",
-  "Another trade",
-];
 
 /** The number Jack calls trades leads from, so they know to pick up. */
 const CALL_FROM = "07710206066";
 
 /**
- * The GHL "Integrate AI meeting" calendar's booking page. It only offers the
- * next 4 working days and a few set slots a day (the "Ad lead call slots"
- * schedule in GHL). NEXT_PUBLIC_TRADES_BOOKING_URL overrides it; set it to
+ * The GHL "Integrate AI meeting" calendar's booking page: the sales call. Set
+ * it in GHL to offer the next 3 working days plus a few weekend slots, a few
+ * slots a day (the "Ad lead call slots" schedule). NEXT_PUBLIC_TRADES_BOOKING_URL overrides it; set it to
  * "off" for no booking step.
  */
 const BOOKING_ENV = process.env.NEXT_PUBLIC_TRADES_BOOKING_URL?.trim();
 const BOOKING_URL = BOOKING_ENV === "off" ? "" : BOOKING_ENV || "https://api.leadconnectorhq.com/widget/bookings/integrate-ai-meeting";
-const JUST_LOOKING = "Just looking for now";
-
-type Contact = { business: string; trade: string; name: string; phone: string };
+type Contact = { business: string; name: string; phone: string; email: string; website: string };
 type Status = "idle" | "submitting" | "questions" | "saving" | "success" | "error";
 
 /** Loose on format, strict on "is there actually a number here". */
 const isPhone = (v: string) => (v.match(/\d/g) || []).length >= 10;
+const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 /* Step headings take focus only so screen readers announce the new step. The
    global :focus-visible ring is unlayered CSS and beats Tailwind's
@@ -82,7 +72,7 @@ const Check = ({ className = "" }: { className?: string }) => (
  * The number keeps the steps in order on the HQ chart.
  */
 const FORM_EVENT = "Trades form";
-function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered" | "3 Questions skipped" | "4 Booking shown") {
+function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered" | "4 Booking shown") {
   try {
     vercelTrack(FORM_EVENT, { step });
   } catch {
@@ -91,7 +81,7 @@ function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered" 
 }
 
 export function TradesLeadForm() {
-  const [contact, setContact] = useState<Contact>({ business: "", trade: "", name: "", phone: "" });
+  const [contact, setContact] = useState<Contact>({ business: "", name: "", phone: "", email: "", website: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -129,7 +119,7 @@ export function TradesLeadForm() {
     setContact((c) => ({ ...c, [key]: value }));
   };
 
-  const valid = !!contact.business.trim() && !!contact.trade && !!contact.name.trim() && isPhone(contact.phone);
+  const valid = !!contact.business.trim() && !!contact.name.trim() && isPhone(contact.phone) && isEmail(contact.email);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -144,10 +134,10 @@ export function TradesLeadForm() {
 
     const name = contact.name.trim().replace(/\s+/g, " ");
     const [firstName, ...rest] = name.split(" ");
-    const trade = contact.trade;
+    const website = contact.website.trim();
     const message = [
       `Business: ${contact.business.trim()}`,
-      `Trade: ${trade}`,
+      website ? `Website: ${website}` : "",
       utm.current.length ? `Ad: ${utm.current.join(", ")}` : "",
     ]
       .filter(Boolean)
@@ -166,8 +156,11 @@ export function TradesLeadForm() {
           lastName: rest.join(" ") || undefined,
           company: contact.business.trim(),
           phone: contact.phone.trim(),
-          industry: trade,
+          email: contact.email.trim(),
+          website: website || undefined,
+          industry: "Kitchens and bathrooms",
           interest: INTEREST,
+          offerTag: OFFER_TAG,
           primaryFocus: "Lead generation",
           message,
           source: SOURCE,
@@ -176,13 +169,13 @@ export function TradesLeadForm() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
-      track("generate_lead", { form: "trades_lead", source: SOURCE, trade });
+      track("generate_lead", { form: "trades_lead", source: SOURCE });
       formStep("2 Details sent");
       // Browser copy of the Lead the ads optimise for (only if cookies were accepted).
       // The server sends it either way unless cookies were rejected; the shared
       // event id stops Meta counting it twice.
-      metaSetUserData({ phone: contact.phone, firstName, lastName: rest.join(" ") });
-      metaTrack("Lead", { content_name: SOURCE, content_category: trade }, metaEventId);
+      metaSetUserData({ phone: contact.phone, email: contact.email.trim(), firstName, lastName: rest.join(" ") });
+      metaTrack("Lead", { content_name: SOURCE, content_category: "Kitchens and bathrooms" }, metaEventId);
       answersToken.current = typeof json.answersToken === "string" ? json.answersToken : null;
       setStatus(answersToken.current ? "questions" : "success");
     } catch (err) {
@@ -191,24 +184,21 @@ export function TradesLeadForm() {
     }
   }
 
-  async function saveAnswers(skip = false) {
-    if (status === "saving") return;
+  async function saveAnswers() {
+    if (status === "saving" || !allAnswered) return;
     const given = Object.keys(answers).length;
-    if (skip || !given || !answersToken.current) {
-      track("lead_questions", { form: "trades_lead", answered: 0 });
-      formStep("3 Questions skipped");
-      setStatus("success");
-      return;
-    }
     setStatus("saving");
     try {
-      await fetch("/api/trades-answers", {
+      if (!answersToken.current) throw new Error("no answers token");
+      const res = await fetch("/api/trades-answers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answersToken: answersToken.current, answers }),
       });
-    } catch {
-      // The lead is already saved; the answers are a bonus, so carry on either way.
+      if (!res.ok) throw new Error(`answers not saved (${res.status})`);
+    } catch (err) {
+      // The lead is already saved and we call everyone, so carry on either way.
+      console.warn("[trades form]", err instanceof Error ? err.message : err);
     }
     track("lead_questions", { form: "trades_lead", answered: given });
     formStep("3 Questions answered");
@@ -217,7 +207,8 @@ export function TradesLeadForm() {
 
   const firstName = contact.name.trim().split(/\s+/)[0];
   const allAnswered = QUESTIONS.every((q) => answers[q.key]);
-  const showBooking = !!BOOKING_URL && answers.start_timescale !== JUST_LOOKING;
+  // Only good fits see the calendar. Everyone else gets a call, which can requalify them.
+  const showBooking = !!BOOKING_URL && isGoodFit(answers);
   // Pre-fill the booking form with what they've already typed.
   const bookingSrc = (() => {
     if (!BOOKING_URL) return "";
@@ -226,6 +217,7 @@ export function TradesLeadForm() {
     if (first) u.searchParams.set("first_name", first);
     if (last.length) u.searchParams.set("last_name", last.join(" "));
     if (contact.phone.trim()) u.searchParams.set("phone", contact.phone.trim());
+    if (contact.email.trim()) u.searchParams.set("email", contact.email.trim());
     return u.toString();
   })();
 
@@ -280,9 +272,11 @@ export function TradesLeadForm() {
                 <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
               )}
             </button>
-            <button type="button" onClick={() => saveAnswers(true)} className="-mt-1 text-[0.85rem] text-ink-3 underline underline-offset-2 hover:text-ink">
-              Skip, just call me
-            </button>
+            {!allAnswered ? (
+              <p className="-mt-1 text-center text-[0.85rem] text-ink-3">
+                {QUESTIONS.length - QUESTIONS.filter((q) => answers[q.key]).length} to go. Tap an answer for each question.
+              </p>
+            ) : null}
           </div>
         </div>
       ) : status === "success" ? (
@@ -291,12 +285,12 @@ export function TradesLeadForm() {
             <Check className="h-5 w-5" />
           </span>
           <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-5 text-[1.6rem] font-medium leading-tight text-ink">
-            {showBooking ? "Pick a time for a quick call" : `Thanks${firstName ? `, ${firstName}` : ""}. I'll be in touch.`}
+            {showBooking ? "Pick a time for your call" : `Thanks${firstName ? `, ${firstName}` : ""}. We'll be in touch.`}
           </h3>
           {showBooking ? (
             <>
               <p className="mt-3 leading-relaxed text-ink-2">
-                15 minutes on the phone to see if it fits your business. Or leave it and I&apos;ll call you from{" "}
+                About 30 minutes on Google Meet to see how we&apos;d get you booked quotes. Or leave it and we&apos;ll call you from{" "}
                 <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>.
               </p>
               <iframe
@@ -308,11 +302,11 @@ export function TradesLeadForm() {
             </>
           ) : (
             <p className="mt-3 leading-relaxed text-ink-2">
-              I&apos;ll call you on <span className="font-medium text-ink">{contact.phone.trim()}</span> from{" "}
+              We&apos;ll call you on <span className="font-medium text-ink">{contact.phone.trim()}</span> from{" "}
               <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>, so save it if you like.
             </p>
           )}
-          <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-3">Jack, Integrate</p>
+          <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-3">Jack and Jakub, Integrate</p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate>
@@ -325,7 +319,7 @@ export function TradesLeadForm() {
           </div>
 
           <h3 className="font-display-tuned text-[1.3rem] font-medium leading-tight text-ink sm:text-[1.45rem]">Get more jobs booked in</h3>
-          <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">Four quick details and I&apos;ll be in touch.</p>
+          <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">For kitchen and bathroom fitters. Your details, then five quick taps.</p>
 
           <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-3.5">
             <div>
@@ -334,35 +328,23 @@ export function TradesLeadForm() {
               {showErrors && !contact.business.trim() && <FieldError>Please enter your business name.</FieldError>}
             </div>
             <div>
-              <label htmlFor="tl-trade" className={label}>Trade</label>
-              <select
-                id="tl-trade"
-                name="trade"
-                className={`${field} appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6a64' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")] bg-[length:12px] bg-[right_1rem_center] bg-no-repeat pr-10 ${contact.trade ? "" : "text-ink-3"}`}
-                autoComplete="off"
-                value={contact.trade}
-                onChange={(e) => set("trade", e.target.value)}
-              >
-                <option value="" disabled>
-                  Choose your trade
-                </option>
-                {TRADES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              {showErrors && !contact.trade && <FieldError>Please choose your trade.</FieldError>}
-            </div>
-            <div>
               <label htmlFor="tl-name" className={label}>Your name</label>
               <input id="tl-name" name="name" className={field} autoComplete="name" enterKeyHint="next" value={contact.name} onChange={(e) => set("name", e.target.value)} />
               {showErrors && !contact.name.trim() && <FieldError>Please enter your name.</FieldError>}
             </div>
             <div>
-              <label htmlFor="tl-phone" className={label}>Phone number</label>
-              <input id="tl-phone" name="tel" type="tel" inputMode="tel" className={field} autoComplete="tel" enterKeyHint="send" value={contact.phone} onChange={(e) => set("phone", e.target.value)} />
-              {showErrors && !isPhone(contact.phone) && <FieldError>Please enter a number I can call you on.</FieldError>}
+              <label htmlFor="tl-phone" className={label}>Mobile number</label>
+              <input id="tl-phone" name="tel" type="tel" inputMode="tel" className={field} autoComplete="tel" enterKeyHint="next" value={contact.phone} onChange={(e) => set("phone", e.target.value)} />
+              {showErrors && !isPhone(contact.phone) && <FieldError>Please enter a number we can call you on.</FieldError>}
+            </div>
+            <div>
+              <label htmlFor="tl-email" className={label}>Email</label>
+              <input id="tl-email" name="email" type="email" inputMode="email" className={field} autoComplete="email" enterKeyHint="next" value={contact.email} onChange={(e) => set("email", e.target.value)} />
+              {showErrors && !isEmail(contact.email) && <FieldError>Please enter your email.</FieldError>}
+            </div>
+            <div>
+              <label htmlFor="tl-website" className={label}>Website <span className="font-normal text-ink-3">(if you have one)</span></label>
+              <input id="tl-website" name="url" type="url" inputMode="url" className={field} autoComplete="url" enterKeyHint="send" value={contact.website} onChange={(e) => set("website", e.target.value)} />
             </div>
 
             {status === "error" && error ? (
