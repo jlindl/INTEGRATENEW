@@ -45,15 +45,56 @@ export const QUESTIONS = [
   },
 ] as const;
 
-export type Answers = Partial<Record<(typeof QUESTIONS)[number]["key"], string>>;
+/**
+ * The /ecommerce form's questions (the ecommerce offer: a custom Next.js site on Shopify, SEO and
+ * 30 stories a month, from 30 Nov 2026). Saved to GHL contact fields of the same names, so
+ * Jakzwite HQ scores the lead on Settings > Ideal client: ecommerce.
+ */
+export const ECOMMERCE_QUESTIONS = [
+  {
+    field: "Store platform",
+    key: "store_platform",
+    label: "Where do you sell online now?",
+    options: ["Shopify", "WooCommerce", "Wix or Squarespace", "Etsy or Amazon only", "Other", "Not selling online yet"],
+  },
+  {
+    field: "Monthly online sales",
+    key: "monthly_online_sales",
+    label: "Online sales a month?",
+    options: ["Under £5k", "£5k to £20k", "£20k to £50k", "£50k+"],
+  },
+  {
+    field: "Number of products",
+    key: "number_of_products",
+    label: "How many products?",
+    options: ["Under 20", "20 to 100", "100 to 500", "500+"],
+  },
+  {
+    field: "What you need most",
+    key: "need_most",
+    label: "What do you need most?",
+    options: ["A better website", "More traffic from Google", "Social content", "All of it"],
+  },
+  {
+    field: "Ready to start",
+    key: "ready_to_start",
+    label: "When do you want to start?",
+    options: ["This month", "In 1 to 3 months", "Just looking"],
+  },
+] as const;
+
+type AnyQuestion = { field: string; key: string; label: string; options: readonly string[] };
+export type Answers = Partial<Record<string, string>>;
+export type Funnel = "trades" | "ecommerce";
+export const questionsFor = (funnel: Funnel): readonly AnyQuestion[] => (funnel === "ecommerce" ? ECOMMERCE_QUESTIONS : QUESTIONS);
 
 /** Only known questions with one of their own options; anything else is dropped. */
-export function cleanAnswers(raw: unknown): Answers {
+export function cleanAnswers(raw: unknown, funnel: Funnel = "trades"): Answers {
   const out: Answers = {};
   if (!raw || typeof raw !== "object") return out;
-  for (const q of QUESTIONS) {
+  for (const q of questionsFor(funnel)) {
     const v = (raw as Record<string, unknown>)[q.key];
-    if (typeof v === "string" && (q.options as readonly string[]).includes(v)) out[q.key] = v;
+    if (typeof v === "string" && q.options.includes(v)) out[q.key] = v;
   }
   return out;
 }
@@ -76,3 +117,14 @@ export function isGoodFit(a: Answers): boolean {
     a.team_capacity === "Yes"
   );
 }
+
+/**
+ * A good fit for the ecommerce offer: already selling online with sales of £5k a month or more.
+ * Keep this in step with Jakzwite HQ's Settings > Ideal client: ecommerce. Starting values (Jack,
+ * 30 Nov 2026), easy to change in both places.
+ */
+export function isGoodFitEcommerce(a: Answers): boolean {
+  return !!a.store_platform && a.store_platform !== "Not selling online yet" && !!a.monthly_online_sales && a.monthly_online_sales !== "Under £5k";
+}
+
+export const isGoodFitFor = (funnel: Funnel, a: Answers) => (funnel === "ecommerce" ? isGoodFitEcommerce(a) : isGoodFit(a));

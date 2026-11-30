@@ -22,16 +22,61 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { track as vercelTrack } from "@vercel/analytics";
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
-import { QUESTIONS, isGoodFit, type Answers } from "@/lib/leadQuestions";
+import { isGoodFitFor, questionsFor, type Answers, type Funnel } from "@/lib/leadQuestions";
 
-const SOURCE = "Meta ads: trades landing page";
 /**
- * Marks the lead as on The 90 Day Quote Engine: Jakzwite HQ values the deal by it, and the GHL
- * workflow "Trades lead: instant thank-you SMS + email" starts on it (texts, then puts a deal in
- * Sales Pipeline, New Lead). The old "Trades lead generation" tag is no longer added, so new
- * leads don't also count as the retired Tradesmen campaign offer.
+ * What changes between the landing pages that use this form: /trades (The 90 Day Quote Engine)
+ * and /ecommerce (the ecommerce offer). Everything else is the same form.
  */
-const OFFER_TAG = "Quote engine";
+export type LeadFormConfig = {
+  funnel: Funnel;
+  source: string;
+  offerTag: string;
+  industry: string;
+  primaryFocus: string;
+  /** The Vercel custom event name, so HQ charts each form's drop-off on its own. */
+  formEvent: string;
+  /** The GA form name. */
+  formName: string;
+  heading: string;
+  subheading: string;
+  questionsHeading: string;
+  /** Shown above the calendar to good fits. */
+  bookingBlurb: string;
+};
+
+export const TRADES_FORM: LeadFormConfig = {
+  funnel: "trades",
+  source: "Meta ads: trades landing page",
+  offerTag: "Quote engine",
+  industry: "Kitchens and bathrooms",
+  primaryFocus: "Lead generation",
+  formEvent: "Trades form",
+  formName: "trades_lead",
+  heading: "Get more jobs booked in",
+  subheading: "For kitchen and bathroom fitters. Your details, then five quick taps.",
+  questionsHeading: "So I can come prepared",
+  bookingBlurb: "About 30 minutes on Google Meet to see how we'd get you booked quotes.",
+};
+
+export const ECOMMERCE_FORM: LeadFormConfig = {
+  funnel: "ecommerce",
+  source: "Meta ads: ecommerce landing page",
+  offerTag: "Ecommerce",
+  industry: "Ecommerce",
+  primaryFocus: "Ecommerce website, SEO and content",
+  formEvent: "Ecommerce form",
+  formName: "ecommerce_lead",
+  heading: "Get a store that sells",
+  subheading: "For online stores. Your details, then five quick taps.",
+  questionsHeading: "So I can come prepared",
+  bookingBlurb: "About 30 minutes on Google Meet to look at your store and what we'd build.",
+};
+/*
+ * The offer tag marks which offer the lead is on: Jakzwite HQ values the deal by it, and a GHL
+ * workflow starts on it (texts, then puts a deal in Sales Pipeline, New Lead): "Trades lead:
+ * instant thank-you SMS + email" on Quote engine, "Ecommerce lead: instant thank you" on Ecommerce.
+ */
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
 /** The number Jack calls trades leads from, so they know to pick up. */
@@ -75,16 +120,17 @@ const Check = ({ className = "" }: { className?: string }) => (
  * Each step of the form as a Vercel custom event, so Jakzwite HQ can show where people drop out.
  * The number keeps the steps in order on the HQ chart.
  */
-const FORM_EVENT = "Trades form";
-function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered" | "4 Booking shown") {
+function formStep(event: string, step: "1 Started" | "2 Details sent" | "3 Questions answered" | "4 Booking shown") {
   try {
-    vercelTrack(FORM_EVENT, { step });
+    vercelTrack(event, { step });
   } catch {
     // Analytics must never break the form.
   }
 }
 
-export function TradesLeadForm() {
+export function TradesLeadForm({ config = TRADES_FORM }: { config?: LeadFormConfig } = {}) {
+  const QUESTIONS = questionsFor(config.funnel);
+  const SOURCE = config.source;
   const [contact, setContact] = useState<Contact>({ business: "", name: "", phone: "", email: "", website: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -117,8 +163,8 @@ export function TradesLeadForm() {
   const set = (key: keyof Contact, value: string) => {
     if (!started.current) {
       started.current = true;
-      track("form_start", { form: "trades_lead" });
-      formStep("1 Started");
+      track("form_start", { form: config.formName });
+      formStep(config.formEvent, "1 Started");
     }
     setContact((c) => ({ ...c, [key]: value }));
   };
@@ -162,9 +208,9 @@ export function TradesLeadForm() {
           phone: contact.phone.trim(),
           email: contact.email.trim(),
           website: website || undefined,
-          industry: "Kitchens and bathrooms",
-          offerTag: OFFER_TAG,
-          primaryFocus: "Lead generation",
+          industry: config.industry,
+          offerTag: config.offerTag,
+          primaryFocus: config.primaryFocus,
           message,
           source: SOURCE,
           company_website: honeypotRef.current?.value ?? "",
@@ -172,13 +218,13 @@ export function TradesLeadForm() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
-      track("generate_lead", { form: "trades_lead", source: SOURCE });
-      formStep("2 Details sent");
+      track("generate_lead", { form: config.formName, source: SOURCE });
+      formStep(config.formEvent, "2 Details sent");
       // Browser copy of the Lead the ads optimise for (only if cookies were accepted).
       // The server sends it either way unless cookies were rejected; the shared
       // event id stops Meta counting it twice.
       metaSetUserData({ phone: contact.phone, email: contact.email.trim(), firstName, lastName: rest.join(" ") });
-      metaTrack("Lead", { content_name: SOURCE, content_category: "Kitchens and bathrooms" }, metaEventId);
+      metaTrack("Lead", { content_name: SOURCE, content_category: config.industry }, metaEventId);
       answersToken.current = typeof json.answersToken === "string" ? json.answersToken : null;
       setStatus(answersToken.current ? "questions" : "success");
     } catch (err) {
@@ -196,22 +242,22 @@ export function TradesLeadForm() {
       const res = await fetch("/api/trades-answers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answersToken: answersToken.current, answers }),
+        body: JSON.stringify({ answersToken: answersToken.current, answers, funnel: config.funnel }),
       });
       if (!res.ok) throw new Error(`answers not saved (${res.status})`);
     } catch (err) {
       // The lead is already saved and we call everyone, so carry on either way.
-      console.warn("[trades form]", err instanceof Error ? err.message : err);
+      console.warn(`[${config.formName}]`, err instanceof Error ? err.message : err);
     }
-    track("lead_questions", { form: "trades_lead", answered: given });
-    formStep("3 Questions answered");
+    track("lead_questions", { form: config.formName, answered: given });
+    formStep(config.formEvent, "3 Questions answered");
     setStatus("success");
   }
 
   const firstName = contact.name.trim().split(/\s+/)[0];
   const allAnswered = QUESTIONS.every((q) => answers[q.key]);
   // Only good fits see the calendar. Everyone else gets a call, which can requalify them.
-  const showBooking = !!BOOKING_URL && isGoodFit(answers);
+  const showBooking = !!BOOKING_URL && isGoodFitFor(config.funnel, answers);
   // Pre-fill the booking form with what they've already typed.
   const bookingSrc = (() => {
     if (!BOOKING_URL) return "";
@@ -228,7 +274,7 @@ export function TradesLeadForm() {
   useEffect(() => {
     if (status !== "success" || !showBooking || bookingCounted.current) return;
     bookingCounted.current = true;
-    formStep("4 Booking shown");
+    formStep(config.formEvent, "4 Booking shown");
   }, [status, showBooking]);
 
   return (
@@ -240,7 +286,7 @@ export function TradesLeadForm() {
         <div>
           <p className="text-[0.82rem] font-medium text-ink-3">Got your details{firstName ? `, ${firstName}` : ""}. Last bit, five taps.</p>
           <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-1 text-[1.3rem] font-medium leading-tight text-ink sm:text-[1.45rem]">
-            So I can come prepared
+            {config.questionsHeading}
           </h3>
           <div className="mt-4 grid gap-4">
             {QUESTIONS.map((q) => (
@@ -293,7 +339,7 @@ export function TradesLeadForm() {
           {showBooking ? (
             <>
               <p className="mt-3 leading-relaxed text-ink-2">
-                About 30 minutes on Google Meet to see how we&apos;d get you booked quotes. Or leave it and we&apos;ll call you from{" "}
+                {config.bookingBlurb} Or leave it and we&apos;ll call you from{" "}
                 <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>.
               </p>
               <iframe
@@ -321,8 +367,8 @@ export function TradesLeadForm() {
             </label>
           </div>
 
-          <h3 className="font-display-tuned text-[1.3rem] font-medium leading-tight text-ink sm:text-[1.45rem]">Get more jobs booked in</h3>
-          <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">For kitchen and bathroom fitters. Your details, then five quick taps.</p>
+          <h3 className="font-display-tuned text-[1.3rem] font-medium leading-tight text-ink sm:text-[1.45rem]">{config.heading}</h3>
+          <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">{config.subheading}</p>
 
           <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-3.5">
             <div>
