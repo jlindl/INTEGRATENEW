@@ -79,7 +79,7 @@ export default function EcommercePage() {
               We build your store on a custom Next.js front end with Shopify running products, checkout and orders, work on your SEO every month, and make 30 story creatives a month for Instagram and Facebook.
             </p>
             <ul className="mt-8 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
-              {["Your products stay in Shopify", "You approve every design and story", "A report on the 1st of every month", "Billed monthly"].map((p) => (
+              {["Products, checkout and orders run on Shopify", "You approve every design and story", "A report on the 1st of every month", "Billed monthly"].map((p) => (
                 <li key={p} className="flex items-start gap-2.5 text-[0.93rem] leading-snug text-ink-2">
                   <Tick className="mt-px text-ink" />
                   {p}
