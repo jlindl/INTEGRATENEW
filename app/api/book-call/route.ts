@@ -49,6 +49,8 @@ type Lead = {
   budget?: string;
   // Tags the calling form wants on the contact, replacing the default.
   tags?: string[];
+  /** One extra tag added on top of the usual ones: the offer the lead came in for (Jakzwite HQ values deals by it). */
+  offerTag?: string;
 };
 
 /** Sanitise caller-supplied tags: trimmed, deduped, bounded. */
@@ -98,8 +100,8 @@ async function forwardToWebhook(webhookUrl: string, lead: Lead) {
     lastName: lead.lastName || rest.join(" ") || undefined,
     // Sent both ways: an array for Workflow "Add Tag" steps that accept one,
     // and a comma-joined string for the simpler custom-value mappings.
-    tags: lead.tags ?? [],
-    tagList: (lead.tags ?? []).join(","),
+    tags: [...(lead.tags ?? []), ...(lead.offerTag ? [lead.offerTag] : [])],
+    tagList: [...(lead.tags ?? []), ...(lead.offerTag ? [lead.offerTag] : [])].join(","),
     submittedAt: new Date().toISOString(),
   }, {});
   if (!res.ok) throw new Error(`GHL webhook responded ${res.status}`);
@@ -114,6 +116,7 @@ async function upsertContact(token: string, locationId: string, lead: Lead) {
 
   const tags = lead.tags?.length ? [...lead.tags] : defaults;
   if (lead.interest) tags.push(lead.interest);
+  if (lead.offerTag) tags.push(lead.offerTag);
 
   const res = await postJson(
     `${GHL_API_BASE}/contacts/upsert`,
@@ -225,6 +228,7 @@ export async function POST(req: Request) {
     timeline: str(data.timeline),
     budget: str(data.budget),
     tags: cleanTags(data.tags),
+    offerTag: cleanTags([data.offerTag])[0],
   };
 
   const webhookUrl = process.env.GHL_WEBHOOK_URL?.trim();

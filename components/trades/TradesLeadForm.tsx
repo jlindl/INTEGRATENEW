@@ -26,6 +26,8 @@ import { QUESTIONS, isGoodFit, type Answers } from "@/lib/leadQuestions";
 
 const SOURCE = "Meta ads: trades landing page";
 const INTEREST = "Trades lead generation";
+/** Marks the lead as on The 90 Day Quote Engine, the offer Jakzwite HQ values the deal by. */
+const OFFER_TAG = "Quote engine";
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
 /** The number Jack calls trades leads from, so they know to pick up. */
@@ -158,6 +160,7 @@ export function TradesLeadForm() {
           website: website || undefined,
           industry: "Kitchens and bathrooms",
           interest: INTEREST,
+          offerTag: OFFER_TAG,
           primaryFocus: "Lead generation",
           message,
           source: SOURCE,
@@ -186,14 +189,16 @@ export function TradesLeadForm() {
     const given = Object.keys(answers).length;
     setStatus("saving");
     try {
-      if (!answersToken.current) throw new Error("no token");
-      await fetch("/api/trades-answers", {
+      if (!answersToken.current) throw new Error("no answers token");
+      const res = await fetch("/api/trades-answers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answersToken: answersToken.current, answers }),
       });
-    } catch {
-      // The lead is already saved; the answers are a bonus, so carry on either way.
+      if (!res.ok) throw new Error(`answers not saved (${res.status})`);
+    } catch (err) {
+      // The lead is already saved and we call everyone, so carry on either way.
+      console.warn("[trades form]", err instanceof Error ? err.message : err);
     }
     track("lead_questions", { form: "trades_lead", answered: given });
     formStep("3 Questions answered");
@@ -267,6 +272,11 @@ export function TradesLeadForm() {
                 <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
               )}
             </button>
+            {!allAnswered ? (
+              <p className="-mt-1 text-center text-[0.85rem] text-ink-3">
+                {QUESTIONS.length - QUESTIONS.filter((q) => answers[q.key]).length} to go. Tap an answer for each question.
+              </p>
+            ) : null}
           </div>
         </div>
       ) : status === "success" ? (

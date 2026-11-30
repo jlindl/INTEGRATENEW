@@ -9,7 +9,8 @@
  *
  * The questions and the good fit rule come from the Integrate 6 pillars board
  * (Pillar 1, frame 5): kitchen and bathroom fitters, jobs £5k+, turnover £20k+
- * a month, a team with room to grow, not subcontract only.
+ * a month, a team with room to grow, not subcontract only. "Other" trades get
+ * a call rather than the calendar.
  */
 export const QUESTIONS = [
   {
@@ -67,6 +68,7 @@ export function isGoodFit(a: Answers): boolean {
   return (
     !!a.what_you_do &&
     a.what_you_do !== "Subcontract only" &&
+    a.what_you_do !== "Other" &&
     !!a.average_job_value &&
     a.average_job_value !== "Under £5k" &&
     !!a.monthly_turnover &&
