@@ -18,8 +18,8 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  * (TradesHero: name, mobile and email first, then one question per screen), side
  * by side on desktop and stacked on phones. Nothing else
  * sits above the fold. Everything below answers the questions people have
- * before they hand over a number, with calls to action back to the form. Good
- * fits pick a call time after the questions; everyone else gets a call. It is noindex
+ * before they hand over a number, with calls to action back to the form. After
+ * the questions Jack's typed note says he'll text them a link to book a call. It is noindex
  * because it repeats the lead generation service page.
  *
  * Copy is drawn from the lead generation hub (lib/serviceHubs.ts) and the VSL.

@@ -37,6 +37,13 @@ export function TradesHero({ videoSrc, poster }: { videoSrc?: string; poster?: s
     if (top < -8) window.scrollBy({ top, behavior: "smooth" });
   }, [step.n]);
 
+  // Done: the video lets go, so bring the typed note to the top of the screen.
+  useEffect(() => {
+    if (stage !== "done" || !isPhone()) return;
+    const t = window.setTimeout(() => document.getElementById("get-started")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    return () => window.clearTimeout(t);
+  }, [stage]);
+
   return (
     <section ref={sectionRef} aria-label="Get started" className="relative mx-auto max-w-6xl px-3 pb-12 pt-3 sm:px-8 sm:pt-8 lg:pb-16">
       <div className={`grid items-start gap-3 sm:gap-6 ${videoSrc ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10" : "mx-auto max-w-md"}`}>

@@ -7,6 +7,7 @@ import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { CookieBanner } from "@/components/analytics/CookieBanner";
 import { ContactClickTracker } from "@/components/analytics/ContactClickTracker";
+import { ConsentTracking } from "@/components/analytics/ConsentTracking";
 import { SITE_URL } from "@/lib/site";
 
 /* Editorial display face — variable, with optical sizing (opsz/SOFT/WONK) */
@@ -77,12 +78,15 @@ export default function RootLayout({
           data-site="892b3a06-e0c2-4688-9e5b-9f037534165e"
           strategy="lazyOnload"
         />
-        {/* Google Analytics 4: Consent Mode v2, cookies only after "Accept" in the banner. */}
-        <GoogleAnalytics />
-        {/* Meta Pixel: only loaded after "Accept" in the banner (see the Cookie Policy). */}
-        <MetaPixel />
-        <ContactClickTracker />
-        <CookieBanner />
+        {/* Cookie-based tracking and the banner, left off on /trades (see ConsentTracking). */}
+        <ConsentTracking>
+          {/* Google Analytics 4: Consent Mode v2, cookies only after "Accept" in the banner. */}
+          <GoogleAnalytics />
+          {/* Meta Pixel: only loaded after "Accept" in the banner (see the Cookie Policy). */}
+          <MetaPixel />
+          <ContactClickTracker />
+          <CookieBanner />
+        </ConsentTracking>
       </body>
     </html>
   );

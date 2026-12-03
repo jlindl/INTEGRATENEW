@@ -10,8 +10,11 @@
  * Then one screen per question: the business name (typed), then the five tap
  * questions from lib/leadQuestions. A tap ticks the answer and moves on by
  * itself. The answers and business name go onto the same GHL contact at the
- * end (/api/trades-answers). Good fits get the booking calendar, everyone else
- * is told we'll call.
+ * end (/api/trades-answers). The last screen is a typed note from Jack saying
+ * he'll text them a link to book a call (the GHL workflow sends it).
+ *
+ * No cookies or browser pixels here (see ConsentTracking): the lead reaches
+ * Meta from the server only, and Vercel's cookieless events track drop-off.
  *
  * onProgress tells the hero which step we're on, so it can dock the video at
  * the top of the screen and keep it playing while the form runs underneath.
@@ -21,16 +24,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { track as vercelTrack } from "@vercel/analytics";
-import { track } from "@/lib/gtag";
-import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
-import { isGoodFit, QUESTIONS, type Answers } from "@/lib/leadQuestions";
+import { metaServerContext, newMetaEventId } from "@/lib/metaPixel";
+import { QUESTIONS, type Answers } from "@/lib/leadQuestions";
+import { TypedNote } from "@/components/trades/TypedNote";
 import { TRADES_FORM } from "@/components/trades/TradesLeadForm";
 
 const CONFIG = TRADES_FORM;
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 const CALL_FROM = "07710206066";
-const BOOKING_ENV = process.env.NEXT_PUBLIC_TRADES_BOOKING_URL?.trim();
-const BOOKING_URL = BOOKING_ENV === "off" ? "" : BOOKING_ENV || "https://api.leadconnectorhq.com/widget/bookings/integrate-ai-meeting";
 
 const isPhone = (v: string) => (v.match(/\d/g) || []).length >= 10;
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
@@ -44,7 +45,7 @@ const TOTAL = 2 + QUESTIONS.length;
 
 export type QuizStage = "contact" | "quiz" | "done";
 
-function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered" | "4 Booking shown") {
+function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered") {
   try {
     vercelTrack(CONFIG.formEvent, { step });
   } catch {
@@ -91,7 +92,6 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
   const started = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const bookingCounted = useRef(false);
 
   const firstName = contact.name.trim().split(/\s+/)[0] || "";
   const stage: QuizStage = done ? "done" : step === 0 ? "contact" : "quiz";
@@ -115,7 +115,6 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
   const begin = () => {
     if (started.current) return;
     started.current = true;
-    track("form_start", { form: CONFIG.formName });
     formStep("1 Started");
   };
 
@@ -155,10 +154,7 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
-      track("generate_lead", { form: CONFIG.formName, source: CONFIG.source });
       formStep("2 Details sent");
-      metaSetUserData({ phone: contact.phone, email: contact.email.trim(), firstName: first, lastName: rest.join(" ") });
-      metaTrack("Lead", { content_name: CONFIG.source, content_category: CONFIG.industry }, metaEventId);
       token.current = typeof json.answersToken === "string" ? json.answersToken : null;
       buzz();
       if (token.current) go(1);
@@ -190,7 +186,6 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
       // The lead is already saved and we call everyone, so carry on either way.
       console.warn(`[${CONFIG.formName}]`, err instanceof Error ? err.message : err);
     }
-    track("lead_questions", { form: CONFIG.formName, answered: Object.keys(final).length });
     formStep("3 Questions answered");
     setSending(false);
     setDone(true);
@@ -208,24 +203,6 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
       else void finish(next);
     }, reduce ? 120 : 380);
   }
-
-  const showBooking = done && !!BOOKING_URL && isGoodFit(answers);
-  useEffect(() => {
-    if (!showBooking || bookingCounted.current) return;
-    bookingCounted.current = true;
-    formStep("4 Booking shown");
-  }, [showBooking]);
-
-  const bookingSrc = (() => {
-    if (!BOOKING_URL) return "";
-    const u = new URL(BOOKING_URL);
-    const [first, ...last] = contact.name.trim().split(/\s+/);
-    if (first) u.searchParams.set("first_name", first);
-    if (last.length) u.searchParams.set("last_name", last.join(" "));
-    if (contact.phone.trim()) u.searchParams.set("phone", contact.phone.trim());
-    if (contact.email.trim()) u.searchParams.set("email", contact.email.trim());
-    return u.toString();
-  })();
 
   const slide = {
     initial: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d * 48 }),
@@ -265,33 +242,19 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
 
       <AnimatePresence mode="wait" custom={dir} initial={false}>
         {done ? (
-          <motion.div key="done" custom={dir} variants={slide} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.28 }} role="status" aria-live="polite">
-            <motion.span
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-paper"
-              initial={reduce ? false : { scale: 0.4, rotate: -20 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 14 }}
-            >
-              <Check className="h-7 w-7" />
-            </motion.span>
-            <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-5 text-[1.6rem] font-medium leading-tight text-ink">
-              {showBooking ? `You're in${firstName ? `, ${firstName}` : ""}. Pick a time.` : `All done${firstName ? `, ${firstName}` : ""}. We'll be in touch.`}
+          <motion.div key="done" custom={dir} variants={slide} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.28 }}>
+            <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="sr-only">
+              Thanks{firstName ? `, ${firstName}` : ""}. You&apos;re all done.
             </h3>
-            {showBooking ? (
-              <>
-                <p className="mt-3 leading-relaxed text-ink-2">
-                  {CONFIG.bookingBlurb} Or leave it and we&apos;ll call you from{" "}
-                  <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>.
-                </p>
-                <iframe src={bookingSrc} title="Book a call with Jack" loading="lazy" className="mt-4 h-[780px] w-full rounded-xl border border-line bg-white sm:h-[660px]" />
-              </>
-            ) : (
-              <p className="mt-3 leading-relaxed text-ink-2">
-                We&apos;ll call you on <span className="font-medium text-ink">{contact.phone.trim()}</span> from{" "}
-                <span className="whitespace-nowrap font-medium text-ink">{CALL_FROM}</span>, so save it if you like.
-              </p>
-            )}
-            <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-3">Jack and Jakub, Integrate</p>
+            <TypedNote
+              lines={[
+                `Cheers${firstName ? ` ${firstName}` : ""}, that's everything I need.`,
+                "I'm going to text you a link to book a quick call.",
+                `It'll come from ${CALL_FROM}, so keep an eye on your phone.`,
+              ]}
+              highlight={CALL_FROM}
+              sign="Speak soon, Jack"
+            />
           </motion.div>
         ) : step === 0 ? (
           <motion.form key="contact" custom={dir} variants={slide} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }} onSubmit={sendContact} noValidate>
