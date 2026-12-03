@@ -1,9 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
-import { AdVideo } from "@/components/trades/AdVideo";
 import { StickyCta } from "@/components/trades/StickyCta";
-import { TradesLeadForm } from "@/components/trades/TradesLeadForm";
+import { TradesHero } from "@/components/trades/TradesHero";
 import { WhatsAppDemo } from "@/components/trades/WhatsAppDemo";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { Reveal } from "@/components/ui/Reveal";
@@ -16,7 +15,7 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  * Built to convert paid traffic: no nav. The only links out are the logo
  * below the fold and the footer (main site and legal pages), so nothing
  * competes with the form on the first screen. The first screen is only the VSL and the page's own contact form
- * (TradesLeadForm, which then asks five tap questions to qualify the lead), side
+ * (TradesHero: name, mobile and email first, then one question per screen), side
  * by side on desktop and stacked on phones. Nothing else
  * sits above the fold. Everything below answers the questions people have
  * before they hand over a number, with calls to action back to the form. Good
@@ -100,7 +99,7 @@ const Tick = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-function CtaButton({ label = "Send my details" }: { label?: string }) {
+function CtaButton({ label = "See if you're a fit" }: { label?: string }) {
   return (
     <a
       href="#get-started"
@@ -122,16 +121,9 @@ export default function TradesPage() {
     <main id="main" className="relative overflow-x-clip">
       <div className="glow-accent pointer-events-none absolute inset-x-0 top-0 h-[60rem]" aria-hidden="true" />
 
-      {/* First screen: the video and the form, nothing else. */}
-      <section aria-label="Get started" className="relative mx-auto max-w-6xl px-3 pb-12 pt-3 sm:px-8 sm:pt-8 lg:pb-16">
-        <div className={`grid items-start gap-3 sm:gap-6 ${hasVideo ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10" : "mx-auto max-w-md"}`}>
-          {hasVideo ? <AdVideo src={`/${VIDEO_FILE}`} poster={poster} /> : null}
-          {/* On desktop the form stays in view while the visitor scrolls past the video. */}
-          <div id="get-started" className="scroll-mt-4 lg:sticky lg:top-6">
-            <TradesLeadForm />
-          </div>
-        </div>
-      </section>
+      {/* First screen: the video and the quiz form, nothing else. On phones the video docks
+          to the top and keeps playing while the form runs (TradesHero). */}
+      <TradesHero videoSrc={hasVideo ? `/${VIDEO_FILE}` : undefined} poster={poster} />
 
       {/* What it is: the headline, the promise and the trust points, below the fold */}
       <section aria-labelledby="hero-title" className="relative mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-20">
@@ -337,13 +329,13 @@ export default function TradesPage() {
               More of the right jobs, <span className="whitespace-nowrap italic text-[#a5a8f6]">booked in for you.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-[44ch] leading-relaxed text-mist">
-              Your details and five quick taps. We&apos;ll take it from there.
+              Three details and a few quick taps. We&apos;ll take it from there.
             </p>
             <a
               href="#get-started"
               className="group mt-8 inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-full bg-ivory px-7 py-4 text-base font-medium text-carbon transition-colors duration-300 hover:bg-white"
             >
-              Send my details
+              See if you&apos;re a fit
               <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
                 →
               </span>
@@ -370,7 +362,7 @@ export default function TradesPage() {
         <p className="mt-3 font-mono text-[0.7rem] text-ink-3">© 2026 Integrate AI Solutions Limited</p>
       </footer>
 
-      <StickyCta label="Send my details" note="· 4 quick details" />
+      <StickyCta label="See if you're a fit" note="· 30 seconds" />
     </main>
   );
 }

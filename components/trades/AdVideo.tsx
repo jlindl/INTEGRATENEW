@@ -7,7 +7,7 @@
  */
 import { useRef, useState } from "react";
 
-export function AdVideo({ src, poster }: { src: string; poster?: string }) {
+export function AdVideo({ src, poster, compact = false }: { src: string; poster?: string; compact?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
@@ -27,7 +27,7 @@ export function AdVideo({ src, poster }: { src: string; poster?: string }) {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-line bg-ink shadow-[0_30px_80px_-40px_rgba(27,26,22,0.55)]">
+    <div className={`relative overflow-hidden border border-line bg-ink transition-[border-radius] duration-300 ${compact ? "rounded-xl" : "rounded-2xl shadow-[0_30px_80px_-40px_rgba(27,26,22,0.55)]"}`}>
       <video
         ref={ref}
         src={src}
@@ -46,9 +46,9 @@ export function AdVideo({ src, poster }: { src: string; poster?: string }) {
         <button
           type="button"
           onClick={toggleSound}
-          className="group absolute inset-0 flex items-start justify-end p-2.5 sm:p-4"
+          className={`group absolute inset-0 flex items-start justify-end ${compact ? "p-1.5" : "p-2.5 sm:p-4"}`}
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3 py-1.5 text-[0.78rem] font-medium text-ink shadow-lg transition-colors group-hover:bg-paper sm:min-h-11 sm:gap-2 sm:px-5 sm:py-2 sm:text-[0.9rem]">
+          <span className={`inline-flex items-center gap-1.5 rounded-full bg-paper/95 ${compact ? "px-2 py-1 text-[0.68rem] lg:px-3 lg:py-1.5 lg:text-[0.78rem]" : "px-3 py-1.5 text-[0.78rem]"} font-medium text-ink shadow-lg transition-colors group-hover:bg-paper sm:min-h-11 sm:gap-2 sm:px-5 sm:py-2 sm:text-[0.9rem]`}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 9v6h4l5 4V5L8 9H4Z" />
               <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />

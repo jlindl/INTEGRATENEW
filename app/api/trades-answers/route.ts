@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   const locationId = process.env.GHL_LOCATION_ID?.trim();
   if (!token || !locationId) return NextResponse.json({ ok: false, error: "Not configured." }, { status: 503 });
 
-  let data: { answersToken?: unknown; answers?: unknown; funnel?: unknown };
+  let data: { answersToken?: unknown; answers?: unknown; funnel?: unknown; company?: unknown };
   try {
     data = await req.json();
   } catch {
@@ -65,7 +65,9 @@ export async function POST(req: Request) {
   const funnel: Funnel = data.funnel === "ecommerce" ? "ecommerce" : "trades";
   const answers = cleanAnswers(data.answers, funnel);
   const given = questionsFor(funnel).filter((q) => answers[q.key]);
-  if (!given.length) return NextResponse.json({ ok: true });
+  // The /trades quiz asks the business name after the contact details, so it comes in here.
+  const company = typeof data.company === "string" ? data.company.trim().slice(0, 120) : "";
+  if (!given.length && !company) return NextResponse.json({ ok: true });
 
   let ids = await loadFieldIds(token, locationId);
   // A field made in GHL after this instance cached the list: look again once.
@@ -81,12 +83,12 @@ export async function POST(req: Request) {
   });
 
   try {
-    const res = await call(`${GHL_API_BASE}/contacts/${contactId}`, { method: "PUT", headers: HEADERS(token), body: JSON.stringify({ customFields }) });
+    const res = await call(`${GHL_API_BASE}/contacts/${contactId}`, { method: "PUT", headers: HEADERS(token), body: JSON.stringify(company ? { customFields, companyName: company } : { customFields }) });
     if (!res.ok) console.error(`[trades-answers] fields not saved: GHL ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
     const note = await call(`${GHL_API_BASE}/contacts/${contactId}/notes`, {
       method: "POST",
       headers: HEADERS(token),
-      body: JSON.stringify({ body: `${funnel === "ecommerce" ? "Ecommerce" : "Trades"} landing page answers:\n\n${given.map((q) => `${q.field}: ${answers[q.key]}`).join("\n")}` }),
+      body: JSON.stringify({ body: `${funnel === "ecommerce" ? "Ecommerce" : "Trades"} landing page answers:\n\n${[company ? `Business: ${company}` : "", ...given.map((q) => `${q.field}: ${answers[q.key]}`)].filter(Boolean).join("\n")}` }),
     });
     if (!note.ok) console.warn(`[trades-answers] note not added: GHL ${note.status}`);
     if (!res.ok && !note.ok) throw new Error("GHL refused both writes");
