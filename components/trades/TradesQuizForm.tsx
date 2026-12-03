@@ -19,8 +19,8 @@
  * overwritten by an earlier one. Vercel's cookieless events record the same
  * steps for the drop-off chart in Jakzwite HQ.
  *
- * The last screen is a typed note from Jack saying he'll text them a link to
- * book a call (the GHL workflow sends it).
+ * The last screen is a typed note from Jack telling them to check WhatsApp
+ * for a message to book a call (the GHL workflow sends it).
  *
  * No cookies, pixels or animation libraries here, to keep the page fast:
  * animations are the .quiz-* classes in globals.css. The /ecommerce page
@@ -40,7 +40,6 @@ const CONFIG = {
   formEvent: "Trades form",
 };
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
-const CALL_FROM = "07710206066";
 
 const isPhone = (v: string) => (v.match(/\d/g) || []).length >= 10;
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
@@ -276,12 +275,8 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
             Thanks{firstName ? `, ${firstName}` : ""}. You&apos;re all done.
           </h3>
           <TypedNote
-            lines={[
-              `Cheers${firstName ? ` ${firstName}` : ""}, that's everything I need.`,
-              "I'm going to text you a link to book a quick call.",
-              `It'll come from ${CALL_FROM}, so keep an eye on your phone.`,
-            ]}
-            highlight={CALL_FROM}
+            lines={["Thank you for filling out your form.", "Now it's time to scale.", "Please check your WhatsApp for a text to book a call."]}
+            highlight="WhatsApp"
             sign="Speak soon, Jack"
           />
         </div>

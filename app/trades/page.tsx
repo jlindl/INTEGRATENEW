@@ -22,7 +22,7 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  * by side on desktop and stacked on phones. Nothing else
  * sits above the fold. Everything below answers the questions people have
  * before they hand over a number, with calls to action back to the form. After
- * the questions Jack's typed note says he'll text them a link to book a call. It is noindex
+ * the questions Jack's typed note tells them to check WhatsApp to book a call. It is noindex
  * because it repeats the lead generation service page.
  *
  * Copy is drawn from the lead generation hub (lib/serviceHubs.ts) and the VSL.
