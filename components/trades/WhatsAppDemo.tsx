@@ -1,5 +1,5 @@
 /**
- * WhatsAppDemo — an example of the AI agent qualifying an enquiry at 2am, for
+ * WhatsAppDemo: an example of the AI agent qualifying an enquiry at 2am, for
  * the /trades page. It mirrors the "Qualified while you sleep" scene in the
  * VSL. It is labelled as an example on the page; nothing here is a real
  * customer.
@@ -9,7 +9,7 @@ import { RevealCss as Reveal } from "@/components/ui/RevealCss";
 const CHAT: { from: "lead" | "agent"; text: string; meta?: string }[] = [
   { from: "lead", text: "Hi, can I get a quote for a rear extension?" },
   { from: "agent", text: "Of course! Roughly what budget are you working to, and what's your postcode?", meta: "Replied in 3s" },
-  { from: "lead", text: "£40–50k, PR7" },
+  { from: "lead", text: "£40k to £50k, PR7" },
   { from: "agent", text: "Perfect, we cover PR7. When are you hoping to start?", meta: "Replied in 3s" },
   { from: "lead", text: "Ideally next spring" },
   { from: "agent", text: "Great. I can book a free site visit for Saturday at 10am or Tuesday at 4pm. Which suits you?" },
@@ -18,7 +18,7 @@ const CHAT: { from: "lead" | "agent"; text: string; meta?: string }[] = [
 
 const CHECKS = [
   { k: "Job type", v: "Rear extension" },
-  { k: "Budget", v: "£40–50k" },
+  { k: "Budget", v: "£40k to £50k" },
   { k: "Location", v: "PR7, in your area" },
   { k: "Timing", v: "Next spring" },
 ];

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * AdVideo — the /trades hero video. It starts muted and looping (browsers only
+ * AdVideo: the /trades hero video. It starts muted and looping (browsers only
  * autoplay muted video), so someone arriving from the ad sees it moving
  * straight away; one tap turns the sound on and restarts it from the top.
  */

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * StickyCta — the phone-only call to action bar on /trades and
+ * StickyCta: the phone-only call to action bar on /trades and
  * /black-friday. It slides in once the visitor has scrolled away from the
  * top, and hides while any of the `watch` elements (the form, the closing
  * call to action) is on screen, since it would only cover them, and while the
