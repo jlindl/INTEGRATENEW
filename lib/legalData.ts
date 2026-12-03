@@ -6,7 +6,7 @@
  *   1. Have them reviewed by a solicitor.
  *   2. Fill every [bracketed placeholder] — company number, registered office,
  *      ICO registration number, and any specific cookies/processors you use.
- *   3. Confirm the contact address (sales@integrate.co.uk is used throughout;
+ *   3. Confirm the contact address (sales@integrate-tech.co.uk is used throughout;
  *      swap for a dedicated privacy@ inbox if you set one up).
  *
  * The bracketed placeholders are intentional and visible so nothing ships
@@ -16,9 +16,9 @@
 export const COMPANY = {
   name: "Integrate AI Solutions Limited",
   shortName: "Integrate",
-  email: "sales@integrate.co.uk",
+  email: "sales@integrate-tech.co.uk",
   phoneDisplay: "07765 977085",
-  site: "integrate.co.uk",
+  site: "integrate-tech.co.uk",
   companyNumber: "17340859",
   registeredOffice: "6 Aycliffe Drive, Chorley PR7 7GD",
   /* Still to confirm before launch. */

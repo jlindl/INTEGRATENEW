@@ -21,7 +21,7 @@ export const LIVE_SITE = "";
 /* ------------------------------------------------------------------ Contact */
 
 export const CONTACT = {
-  email: "sales@integrate.co.uk",
+  email: "sales@integrate-tech.co.uk",
   whatsappDisplay: "07765 977085",
   whatsappHref:
     "https://wa.me/447765977085?text=Hi%20Integrate%2C%20I'd%20like%20to%20talk%20about%20a%20project.",

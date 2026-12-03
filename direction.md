@@ -10,7 +10,7 @@ Integrate takes the messy, manual side of a trade business (missed calls, unansw
 ## Facts in hand (intake, 2026-11-10)
 
 - Build: this repo, new branch, homepage route only.
-- Primary action: "Book a free call" to `/contact#book`. Email `sales@integrate.co.uk`. WhatsApp 07765 977085.
+- Primary action: "Book a free call" to `/contact#book`. Email `sales@integrate-tech.co.uk`. WhatsApp 07765 977085.
 - Trades with their own page: electricians, plumbers, kitchen fitters (`/web-design/...`). Named and routed to `/trades`: roofers, builders, heating engineers, joiners, landscapers, bathroom fitters.
 - Proof: real client names and live sites only (Allied Insurance, Polished Insurance, Ramsay Timber, CloudKicks, PoundMart, ModelMentions, Golden Days), described in Integrate's voice. No quotes (all quotes in the repo are placeholders), no numbers.
 - Trust: Integrate AI Solutions Limited, company no. 17340859, registered office from `lib/legalData.ts`, in the footer. No founder photo or surname yet.

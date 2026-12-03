@@ -8,7 +8,7 @@ import { BookCallForm } from "@/components/sections/BookCallForm";
  * main-site theme; nav + footer come from the segment layout.
  */
 
-const SALES_EMAIL = "sales@integrate.co.uk";
+const SALES_EMAIL = "sales@integrate-tech.co.uk";
 /* 07765 977085 in international WhatsApp format: +44, leading 0 dropped. */
 const WHATSAPP_HREF =
   "https://wa.me/447765977085?text=" +

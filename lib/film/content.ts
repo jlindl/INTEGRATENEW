@@ -22,7 +22,7 @@
 export const CONTACT = {
   bookHref: "/contact#book",
   bookLabel: "Book a free call",
-  email: "sales@integrate.co.uk",
+  email: "sales@integrate-tech.co.uk",
   whatsappHref:
     "https://wa.me/447765977085?text=" +
     encodeURIComponent("Hi Integrate, I'd like to talk about my business."),
