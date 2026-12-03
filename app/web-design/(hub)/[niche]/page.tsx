@@ -9,16 +9,21 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { webDesignServiceGraph } from "@/lib/schema";
 import { NicheFaq, nicheFaqItems, nicheFaqJsonLd } from "@/components/web-design/NicheFaq";
 import { getAllPosts } from "@/lib/blog";
+import { NicheGuide } from "@/components/web-design/NicheGuide";
+import { getGuide } from "@/lib/nicheGuides";
+import type { Niche } from "@/lib/webDesignData";
 
-/** Search-led meta description. */
-function nicheDescription(name: string, hasDemo: boolean): string {
-  const trade = name.toLowerCase();
-  return `Web design for ${trade} across the UK. Website, SEO and 30 social story creatives for £299 a month.${hasDemo ? " See the live demo." : ""}`;
+/** Search-led meta description: the niche's own, or the £299 offer default. */
+function nicheDescription(niche: Niche, withDemo: boolean): string {
+  if (niche.metaDescription) return niche.metaDescription;
+  const trade = niche.name.toLowerCase();
+  return `Web design for ${trade} across the UK. Website, SEO and 30 social story creatives for £299 a month.${withDemo && niche.demo ? " See the live demo." : ""}`;
 }
 
-/** Blog guides written for this trade, e.g. "websites-for-electricians-...". */
+/** Blog guides written for this trade, e.g. "ai-chatbot-for-electricians". */
 function relatedPosts(slug: string) {
-  const key = slug.replace(/s$/, "");
+  if (slug === "ecommerce" || slug === "kitchens") return [];
+  const key = slug.replace(/-decorators$/, "").replace(/s$/, "");
   return getAllPosts()
     .filter((p) => p.slug.includes(key))
     .sort((a, b) => Number(b.slug.startsWith("websites-for")) - Number(a.slug.startsWith("websites-for")))
@@ -53,8 +58,8 @@ export async function generateMetadata({
   const long = `${base} | Websites that win work | Integrate`;
   return {
     // Keyword-first title, e.g. "Web design for plumbers | Websites that win work | Integrate".
-    title: { absolute: long.length <= 62 ? long : `${base} | Integrate` },
-    description: nicheDescription(niche.name, Boolean(niche.demo)),
+    title: { absolute: niche.seoTitle ?? (long.length <= 62 ? long : `${base} | Integrate`) },
+    description: nicheDescription(niche, true),
     alternates: { canonical: `/web-design/${niche.slug}` },
   };
 }
@@ -68,6 +73,7 @@ export default async function NicheDetailPage({
   const niche = getNiche(slug);
   if (!niche) notFound();
   const faq = nicheFaqItems(niche);
+  const guide = getGuide(niche.slug);
 
   return (
     <>
@@ -75,12 +81,13 @@ export default async function NicheDetailPage({
         data={webDesignServiceGraph({
           slug: niche.slug,
           name: `Web design for ${niche.name.toLowerCase()}`,
-          description: nicheDescription(niche.name, false),
+          description: nicheDescription(niche, false),
         })}
       />
       <JsonLd data={nicheFaqJsonLd(faq)} />
       <NicheDetailHero niche={niche} />
       <NicheDetailContent niche={niche} />
+      {guide && <NicheGuide guide={guide} />}
       <NicheFaq niche={niche} items={faq} related={relatedPosts(niche.slug)} />
       <NichePager slug={niche.slug} />
       <ContactBand nicheName={niche.singular} />

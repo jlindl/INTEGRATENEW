@@ -20,7 +20,8 @@ export type CategoryId =
   | "trades"
   | "professional"
   | "health"
-  | "hospitality";
+  | "hospitality"
+  | "retail";
 
 export type Category = { id: CategoryId; label: string };
 
@@ -30,6 +31,7 @@ export const CATEGORIES: Category[] = [
   { id: "professional", label: "Professional Services" },
   { id: "health", label: "Health & Wellness" },
   { id: "hospitality", label: "Hospitality" },
+  { id: "retail", label: "Ecommerce" },
 ];
 
 export function categoryLabel(id: CategoryId): string {
@@ -126,6 +128,18 @@ export type Niche = {
   /** Illustrative outcome figures — clearly framed as design intent, not
    *  audited client results. */
   metrics: { value: string; label: string }[];
+
+  /* Search overrides. Defaults: "Web design for <name>" title and the
+     £299 offer description built in the page route. */
+  /** Full <title>, used as-is. */
+  seoTitle?: string;
+  /** Page H1. Default "Web design for <name>". */
+  h1?: string;
+  /** Meta description, used as-is. */
+  metaDescription?: string;
+  /** "monthly-offer" (default) shows the published £299 offer. "on-call"
+   *  publishes no price: it's talked through on the call (the ecommerce offer). */
+  pricing?: "monthly-offer" | "on-call";
 };
 
 /* ---------------------------------------------------------------- */
@@ -615,6 +629,498 @@ export const NICHES: Niche[] = [
       { value: "Order direct", label: "No third-party commission skimmed" },
       { value: "Photo-first", label: "Built around real food, not clip art" },
     ],
+  },
+
+  /* ---- Roofers ------------------------------------------------- */
+  {
+    slug: "roofers",
+    name: "Roofers",
+    singular: "Roofer",
+    forLabel: "For Roofers",
+    category: "trades",
+    positioning:
+      "Proof you're a proper firm, for a homeowner who's been warned about cowboy roofers all their life.",
+    featured: false,
+    accentName: "Slate Blue",
+    demo: "/web-design/immersive/roofers",
+    cover: { src: "/media/demos/roofers/poster.jpg", width: 1280, height: 800 },
+    archetype: "spotlight",
+    palette: {
+      light: false,
+      bg: "#0f1318",
+      surface: "#171d25",
+      line: "#252d38",
+      ink: "#eef2f6",
+      sub: "#93a1b2",
+      accent: "#6fa8dc",
+      accentInk: "#0b1117",
+      glow: "rgba(111,168,220,0.18)",
+    },
+    mock: {
+      brand: "Slatewell Roofing",
+      domain: "slatewellroofing.co.uk",
+      nav: ["Repairs", "New roofs", "Flat roofs", "Our work"],
+      eyebrow: "Repairs · Replacements · Flat roofs",
+      headlineLines: ["Roofs done properly,", "from eaves to ridge."],
+      sub: "Leak repairs, full replacements and flat roofs, with photos of the problem before any work starts.",
+      cta: "Get a free quote",
+      ctaSecondary: "Report a leak",
+      proof: [
+        { v: "Photo", k: "survey first" },
+        { v: "Insured", k: "and guaranteed" },
+        { v: "Real", k: "job photos" },
+      ],
+      features: [
+        { title: "Repairs", note: "Leaks and storm damage" },
+        { title: "New roofs", note: "Slate and tile" },
+        { title: "Flat roofs", note: "EPDM and GRP" },
+      ],
+    },
+    brief:
+      "Roofing is a trade people are nervous about hiring. Nobody can see the job, the bills are big, and everyone has heard a horror story. So the site's whole job is to make you look like the safe choice before the phone rings.",
+    audience:
+      "Homeowners with a leak after a storm who need someone this week, and homeowners pricing up a full re-roof who will compare three quotes and check every review first.",
+    rationale:
+      "Calm slate tones and real job photography in place of stock images. The urgent route (report a leak) and the planned route (get a quote for a new roof) are kept apart so neither one gets lost.",
+    sections: [
+      {
+        title: "Two doors from the first screen",
+        body: "A leak and a new roof are different conversations, so they get different buttons. The leak route asks for a photo and a postcode. The quote route asks about the roof.",
+      },
+      {
+        title: "Proof before the price",
+        body: "Insurance, guarantees, memberships you actually hold and before and after photos sit high on the page, because that's what a nervous homeowner is checking for.",
+      },
+    ],
+    metrics: [
+      { value: "Two routes", label: "Urgent leaks and planned roofs kept apart" },
+      { value: "Photo first", label: "Real work shown, not stock" },
+    ],
+    seoTitle: "Web design for roofers | Roofing websites that win work | Integrate",
+    metaDescription:
+      "Web design for roofers across the UK. Roofing websites built to win repair and re-roof enquiries. Website, SEO and 30 story creatives for £299 a month.",
+  },
+
+  /* ---- Joiners ------------------------------------------------- */
+  {
+    slug: "joiners",
+    name: "Joiners",
+    singular: "Joiner",
+    forLabel: "For Joiners",
+    category: "trades",
+    positioning:
+      "A portfolio that sells the craft, so the right customers ask for the bespoke work and not just the odd job.",
+    featured: false,
+    accentName: "Oak",
+    demo: "/web-design/immersive/joiners",
+    cover: { src: "/media/demos/joiners/poster.jpg", width: 1280, height: 800 },
+    archetype: "editorial",
+    palette: {
+      light: false,
+      bg: "#15110d",
+      surface: "#1f1913",
+      line: "#30271d",
+      ink: "#f6efe5",
+      sub: "#b8a68f",
+      accent: "#d39b57",
+      accentInk: "#160f08",
+      glow: "rgba(211,155,87,0.18)",
+    },
+    mock: {
+      brand: "Harrow & Pike Joinery",
+      domain: "harrowandpike.co.uk",
+      nav: ["Kitchens", "Staircases", "Fitted furniture", "Projects"],
+      eyebrow: "Bespoke joinery · Made to measure",
+      headlineLines: ["Made to measure.", "Built to last."],
+      sub: "Staircases, fitted furniture, doors and kitchens, made for your house and fitted by the people who made them.",
+      cta: "Start a project",
+      ctaSecondary: "See our work",
+      proof: [
+        { v: "Bespoke", k: "made to measure" },
+        { v: "Fitted", k: "by the makers" },
+        { v: "Projects", k: "photographed" },
+      ],
+      features: [
+        { title: "Staircases", note: "Oak and painted" },
+        { title: "Fitted", note: "Wardrobes and alcoves" },
+        { title: "Doors", note: "Internal and external" },
+      ],
+    },
+    brief:
+      "A joiner's best work sells itself, if people can see it. The site is built as a portfolio first, so a customer looking for a staircase or fitted wardrobes sees finished projects like theirs and asks for a quote on the work that pays.",
+    audience:
+      "Homeowners planning a specific piece of work (a staircase, built-ins, new doors) and builders or kitchen companies looking for a reliable joiner to subcontract to.",
+    rationale:
+      "Warm oak tones and big photography, with projects grouped by type so people find their job fast. The enquiry form asks for rough measurements and a photo, which saves a wasted visit.",
+    sections: [
+      {
+        title: "Projects grouped by type",
+        body: "Staircases, fitted furniture, doors and kitchens each get their own gallery, so someone after a staircase isn't scrolling past twenty wardrobes to find one.",
+      },
+      {
+        title: "An enquiry that saves a visit",
+        body: "The form asks what the job is, rough sizes and a photo of the space. You can price or qualify it before you get in the van.",
+      },
+    ],
+    metrics: [
+      { value: "Portfolio first", label: "The work does the selling" },
+      { value: "Photo enquiries", label: "Fewer wasted site visits" },
+    ],
+    seoTitle: "Web design for joiners | Joinery websites that win work | Integrate",
+    metaDescription:
+      "Web design for joiners and carpenters across the UK. Portfolio-led joinery websites that win bespoke work. Website, SEO and 30 story creatives for £299 a month.",
+  },
+
+  /* ---- Bathroom fitters ---------------------------------------- */
+  {
+    slug: "bathroom-fitters",
+    name: "Bathroom fitters",
+    singular: "Bathroom fitter",
+    forLabel: "For Bathroom Fitters",
+    category: "trades",
+    positioning:
+      "Sells the finished room, then walks the customer through exactly how they get there.",
+    featured: false,
+    accentName: "Tideline",
+    demo: "/web-design/immersive/bathroom-fitters",
+    cover: { src: "/media/demos/bathroom-fitters/poster.jpg", width: 1280, height: 800 },
+    archetype: "split",
+    palette: {
+      light: false,
+      bg: "#0d1517",
+      surface: "#142023",
+      line: "#213236",
+      ink: "#eef6f6",
+      sub: "#8fa9ac",
+      accent: "#5cc6c0",
+      accentInk: "#07110f",
+      glow: "rgba(92,198,192,0.18)",
+    },
+    mock: {
+      brand: "Tideline Bathrooms",
+      domain: "tidelinebathrooms.co.uk",
+      nav: ["Bathrooms", "Wet rooms", "How it works", "Gallery"],
+      eyebrow: "Design · Supply · Fit",
+      headlineLines: ["The bathroom you want,", "fitted start to finish."],
+      sub: "Full bathroom and wet room fits, with one team handling the plumbing, tiling and electrics from strip out to handover.",
+      cta: "Book a design visit",
+      ctaSecondary: "See finished rooms",
+      proof: [
+        { v: "One team", k: "start to finish" },
+        { v: "Fixed", k: "written quote" },
+        { v: "Gallery", k: "of real rooms" },
+      ],
+      features: [
+        { title: "Bathrooms", note: "Full refits" },
+        { title: "Wet rooms", note: "Tanked and tiled" },
+        { title: "Ensuites", note: "Small spaces done well" },
+      ],
+    },
+    brief:
+      "A new bathroom is a big, planned purchase. People browse for weeks, save photos and compare firms. The site has to look as good as the rooms you fit and make the process feel simple and safe.",
+    audience:
+      "Homeowners planning a refit, often a couple deciding together, comparing three or four fitters on the quality of the finished work and how organised the firm seems.",
+    rationale:
+      "Clean, watery tones with the finished rooms front and centre. A clear step by step process answers the 'how long will we be without a bathroom' worry before it's asked.",
+    sections: [
+      {
+        title: "Finished rooms first",
+        body: "A gallery of completed bathrooms, wet rooms and ensuites sits high on the page. People buy the result, so that's what they see first.",
+      },
+      {
+        title: "The process, step by step",
+        body: "Design visit, written quote, strip out, first fix, tiling, handover. Laying it out removes the biggest worry, which is the mess and the time without a bathroom.",
+      },
+    ],
+    metrics: [
+      { value: "Room first", label: "The finished bathroom does the selling" },
+      { value: "Clear steps", label: "From design visit to handover" },
+    ],
+    seoTitle: "Web design for bathroom fitters | Websites that win work | Integrate",
+    metaDescription:
+      "Web design for bathroom fitters across the UK. Websites built to win bathroom and wet room refits. Website, SEO and 30 story creatives for £299 a month.",
+  },
+
+  /* ---- Heating engineers --------------------------------------- */
+  {
+    slug: "heating-engineers",
+    name: "Heating engineers",
+    singular: "Heating engineer",
+    forLabel: "For Heating Engineers",
+    category: "trades",
+    positioning:
+      "Gets the winter breakdown call today and the new boiler quote next week, from the same site.",
+    featured: false,
+    accentName: "Ember",
+    demo: "/web-design/immersive/heating-engineers",
+    cover: { src: "/media/demos/heating-engineers/poster.jpg", width: 1280, height: 800 },
+    archetype: "spotlight",
+    palette: {
+      light: false,
+      bg: "#140f0d",
+      surface: "#1e1613",
+      line: "#30231d",
+      ink: "#f8eee8",
+      sub: "#bba497",
+      accent: "#f07a3c",
+      accentInk: "#170b05",
+      glow: "rgba(240,122,60,0.18)",
+    },
+    mock: {
+      brand: "Emberline Heating",
+      domain: "emberlineheating.co.uk",
+      nav: ["Breakdowns", "New boilers", "Servicing", "Landlords"],
+      eyebrow: "Gas Safe registered · Boilers and heating",
+      headlineLines: ["Heating fixed.", "Boilers fitted.", "Homes warm."],
+      sub: "Boiler repairs, servicing and new installs, with a straight answer on whether to repair or replace.",
+      cta: "Get a boiler quote",
+      ctaSecondary: "Report a breakdown",
+      proof: [
+        { v: "Gas Safe", k: "registered" },
+        { v: "Fixed", k: "price installs" },
+        { v: "Landlord", k: "certificates" },
+      ],
+      features: [
+        { title: "Breakdowns", note: "Repairs and faults" },
+        { title: "New boilers", note: "Supply and fit" },
+        { title: "Servicing", note: "Annual and landlord" },
+      ],
+    },
+    brief:
+      "Heating work comes in two shapes: the cold house with a broken boiler, and the planned replacement worth thousands. The site has to catch the urgent call without burying the install enquiries that keep the business profitable.",
+    audience:
+      "Homeowners with no heating or hot water who want someone fast, homeowners weighing up a new boiler, and landlords who need gas safety certificates done on time.",
+    rationale:
+      "Warm ember tones, a breakdown route that's always one tap away, and a separate boiler quote route that asks the questions you need to price an install.",
+    sections: [
+      {
+        title: "Breakdowns and installs kept apart",
+        body: "The urgent route asks for the fault and a postcode. The install route asks about the home and the current boiler. Each lands with the details you need.",
+      },
+      {
+        title: "A page for landlords",
+        body: "Gas safety certificates and servicing for landlords get their own page, because it's repeat work that comes back every year.",
+      },
+    ],
+    metrics: [
+      { value: "Two routes", label: "Breakdowns and boiler installs" },
+      { value: "Repeat work", label: "Servicing and landlord certificates" },
+    ],
+    seoTitle: "Web design for heating engineers and gas engineers | Integrate",
+    metaDescription:
+      "Web design for heating and gas engineers across the UK. Websites that win boiler installs and breakdown calls. Website, SEO and 30 story creatives for £299 a month.",
+  },
+
+  /* ---- Builders ------------------------------------------------ */
+  {
+    slug: "builders",
+    name: "Builders",
+    singular: "Builder",
+    forLabel: "For Builders",
+    category: "trades",
+    positioning:
+      "Wins the extension and renovation jobs by showing how a project actually runs, not just how it ends.",
+    featured: false,
+    accentName: "Blueprint",
+    demo: "/web-design/immersive/builders",
+    cover: { src: "/media/demos/builders/poster.jpg", width: 1280, height: 800 },
+    archetype: "editorial",
+    palette: {
+      light: false,
+      bg: "#0e1218",
+      surface: "#161c25",
+      line: "#242c38",
+      ink: "#eef1f6",
+      sub: "#929eb0",
+      accent: "#e8b04b",
+      accentInk: "#151007",
+      glow: "rgba(232,176,75,0.18)",
+    },
+    mock: {
+      brand: "Fenwick & Rowe",
+      domain: "fenwickandrowe.co.uk",
+      nav: ["Extensions", "Renovations", "Lofts", "Projects"],
+      eyebrow: "Extensions · Renovations · New builds",
+      headlineLines: ["Drawn properly.", "Built properly."],
+      sub: "Extensions, renovations and loft conversions, run by one team from the first drawing to the final snag.",
+      cta: "Talk about your project",
+      ctaSecondary: "See projects",
+      proof: [
+        { v: "One team", k: "drawings to handover" },
+        { v: "Written", k: "fixed quotes" },
+        { v: "Projects", k: "documented" },
+      ],
+      features: [
+        { title: "Extensions", note: "Single and double storey" },
+        { title: "Renovations", note: "Whole house" },
+        { title: "Lofts", note: "Conversions" },
+      ],
+    },
+    brief:
+      "Nobody books a builder from a homepage in one visit. They come back several times over weeks, so the site has to build trust slowly: real projects, a clear process and a first step that feels low risk.",
+    audience:
+      "Homeowners planning an extension, loft or renovation, usually at the start of a long decision, often with an architect's drawings or planning in progress.",
+    rationale:
+      "A blueprint palette and project case studies that show the build in stages. The first step is a conversation about the project, not a hard sell.",
+    sections: [
+      {
+        title: "Projects shown in stages",
+        body: "Each case study shows the plan, the build and the finished space, because people hiring a builder want to know how the months in between will go.",
+      },
+      {
+        title: "A low risk first step",
+        body: "The main action is a chat about the project. The form asks what stage they're at (ideas, drawings, planning approved) so you know how warm the lead is.",
+      },
+    ],
+    metrics: [
+      { value: "In stages", label: "Projects shown from plan to handover" },
+      { value: "Lead stage", label: "Know how ready each enquiry is" },
+    ],
+    seoTitle: "Web design for builders | Building websites that win work | Integrate",
+    metaDescription:
+      "Web design for builders across the UK. Websites that win extension, renovation and loft enquiries. Website, SEO and 30 story creatives for £299 a month.",
+  },
+
+  /* ---- Painters and decorators --------------------------------- */
+  {
+    slug: "painters-decorators",
+    name: "Painters and decorators",
+    singular: "Painter and decorator",
+    forLabel: "For Painters & Decorators",
+    category: "trades",
+    positioning:
+      "Shows the finish up close, so customers pick you on quality and not just on the cheapest quote.",
+    featured: false,
+    accentName: "Heritage Green",
+    demo: "/web-design/immersive/painters-decorators",
+    cover: { src: "/media/demos/painters-decorators/poster.jpg", width: 1280, height: 800 },
+    archetype: "split",
+    palette: {
+      light: false,
+      bg: "#101410",
+      surface: "#181e18",
+      line: "#263026",
+      ink: "#f1f5ef",
+      sub: "#9aa898",
+      accent: "#8fc27a",
+      accentInk: "#0c1209",
+      glow: "rgba(143,194,122,0.18)",
+    },
+    mock: {
+      brand: "Hue & Cry Decorators",
+      domain: "hueandcry.co.uk",
+      nav: ["Interiors", "Exteriors", "Commercial", "Our work"],
+      eyebrow: "Interior · Exterior · Commercial",
+      headlineLines: ["Clean lines.", "Proper prep.", "A finish that lasts."],
+      sub: "Interior and exterior painting and decorating, with the prep done properly and the house left tidy every day.",
+      cta: "Get a quote",
+      ctaSecondary: "See finished rooms",
+      proof: [
+        { v: "Prep", k: "done properly" },
+        { v: "Tidy", k: "every day" },
+        { v: "Fixed", k: "written quote" },
+      ],
+      features: [
+        { title: "Interiors", note: "Walls, ceilings, woodwork" },
+        { title: "Exteriors", note: "Render and masonry" },
+        { title: "Wallpaper", note: "Hanging and stripping" },
+      ],
+    },
+    brief:
+      "Every decorator says they're tidy and reliable. The site proves it with close up photos of the finish, a clear note on how you prep and protect the house, and a quote form that gets the room count up front.",
+    audience:
+      "Homeowners redecorating a room or the whole house, landlords turning a property around between tenants, and small businesses that need work done out of hours.",
+    rationale:
+      "A calm, heritage palette and lots of space for photography. Interior, exterior and commercial work each get their own route.",
+    sections: [
+      {
+        title: "Close ups, not wide shots",
+        body: "Cutting in, woodwork and finish shown up close. It's what separates a careful decorator from the cheapest quote.",
+      },
+      {
+        title: "A quote form that sizes the job",
+        body: "Rooms, ceilings, woodwork and whether it's inside or out. You can give a ballpark before you visit.",
+      },
+    ],
+    metrics: [
+      { value: "Close up", label: "The finish does the selling" },
+      { value: "Sized up front", label: "Room count before the visit" },
+    ],
+    seoTitle: "Web design for painters and decorators | Integrate",
+    metaDescription:
+      "Web design for painters and decorators across the UK. Websites that show the finish and win better jobs. Website, SEO and 30 story creatives for £299 a month.",
+  },
+
+  /* ---- Ecommerce brands ---------------------------------------- */
+  {
+    slug: "ecommerce",
+    name: "Ecommerce brands",
+    singular: "Ecommerce brand",
+    forLabel: "For Online Stores",
+    category: "retail",
+    positioning:
+      "A custom storefront on Shopify that loads fast, ranks for what buyers search, and keeps fresh content going out every month.",
+    featured: false,
+    accentName: "Cloud White",
+    demo: "https://www.cloudkicks.store/",
+    cover: { src: "/portfolio/cloud-kicks.jpg", width: 1440, height: 900 },
+    archetype: "spotlight",
+    palette: {
+      light: false,
+      bg: "#0f0f12",
+      surface: "#18181d",
+      line: "#26262d",
+      ink: "#f4f4f6",
+      sub: "#9c9ca8",
+      accent: "#c7c9ff",
+      accentInk: "#0d0d14",
+      glow: "rgba(199,201,255,0.16)",
+    },
+    mock: {
+      brand: "Cloud Kicks",
+      domain: "cloudkicks.store",
+      nav: ["Shop", "New in", "Collections", "Help"],
+      eyebrow: "Streetwear and footwear",
+      headlineLines: ["Built to sell.", "Fast on every phone."],
+      sub: "A custom built store with Shopify behind it for products, stock, checkout and orders.",
+      cta: "Shop now",
+      ctaSecondary: "New in",
+      proof: [
+        { v: "Next.js", k: "custom front end" },
+        { v: "Shopify", k: "checkout and orders" },
+        { v: "Live", k: "real store" },
+      ],
+      features: [
+        { title: "Collections", note: "Built for search" },
+        { title: "Products", note: "Managed in Shopify" },
+        { title: "Checkout", note: "Shopify checkout" },
+      ],
+    },
+    brief:
+      "Cloud Kicks is a live streetwear and footwear store we built: a custom Next.js front end with Shopify running products, stock, checkout and orders. The front end is free to look exactly like the brand, and Shopify keeps the selling side simple to run.",
+    audience:
+      "UK online stores already selling, on Shopify or another platform, who've outgrown a template theme and want one team handling the site, the SEO and the content.",
+    rationale:
+      "Products first, fast pages on a phone, and collection pages built around what buyers type into Google. The store team keeps working in the Shopify admin they already know.",
+    sections: [
+      {
+        title: "Custom front end, Shopify behind it",
+        body: "The storefront is built for the brand instead of bent out of a theme. Products, stock, prices and orders stay in Shopify, so day to day running doesn't change.",
+      },
+      {
+        title: "Collections built for search",
+        body: "Collection and product pages get proper titles, copy and structure for the searches buyers actually make, not just a product grid.",
+      },
+    ],
+    metrics: [
+      { value: "Headless", label: "Custom front end, Shopify checkout" },
+      { value: "Search led", label: "Collections built around buyer searches" },
+    ],
+    seoTitle: "Shopify web design for UK ecommerce brands | Integrate",
+    h1: "Shopify web design for ecommerce brands",
+    metaDescription:
+      "Shopify web design for UK ecommerce brands: a custom Next.js store with Shopify behind it, SEO every month and 30 story creatives a month. See a live store.",
+    pricing: "on-call",
   },
 ];
 

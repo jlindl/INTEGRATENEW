@@ -37,7 +37,7 @@ export const INDUSTRIES: Industry[] = [
   { id: "professional", label: "Professional" },
   { id: "health", label: "Health" },
   { id: "hospitality", label: "Hospitality" },
-  { id: "retail", label: "Clothing" },
+  { id: "retail", label: "Ecommerce" },
 ];
 
 const nicheItems: ShowcaseItem[] = NICHES.map((n) => ({
@@ -52,19 +52,9 @@ const nicheItems: ShowcaseItem[] = NICHES.map((n) => ({
   forLabel: n.forLabel,
 }));
 
-/* One-off client builds that aren't niche templates. */
-const extraItems: ShowcaseItem[] = [
-  {
-    id: "cloud-kicks",
-    brand: "Cloud Kicks",
-    descriptor: "Streetwear & footwear store",
-    industry: "retail",
-    image: "/portfolio/cloud-kicks.jpg",
-    domain: "cloudkicks.store",
-    href: "https://www.cloudkicks.store/",
-    forLabel: "For Clothing Brands",
-  },
-];
+/* One-off client builds that aren't niche templates. Cloud Kicks moved into
+   the niches as the ecommerce case study (/web-design/ecommerce). */
+const extraItems: ShowcaseItem[] = [];
 
 export const SHOWCASE: ShowcaseItem[] = [...nicheItems, ...extraItems];
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NICHES } from "@/lib/webDesignData";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/ui/Reveal";
@@ -106,6 +107,21 @@ export default async function ServiceHubPage({ params }: { params: Promise<Param
               <li key={g}>{g}</li>
             ))}
           </ul>
+
+          {hub.id === "websites-for-trades" && (
+            <>
+              <h2 className="mt-14 font-display-tuned text-3xl font-medium text-ink">Web design by trade</h2>
+              <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+                {NICHES.filter((n) => n.category === "trades").map((n) => (
+                  <li key={n.slug}>
+                    <Link href={`/web-design/${n.slug}`} className="text-ink-2 underline decoration-accent/60 underline-offset-4 hover:text-accent">
+                      Web design for {n.name.toLowerCase()}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <ContactCta variant="closing" />
 

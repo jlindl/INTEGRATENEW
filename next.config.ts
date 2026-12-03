@@ -34,6 +34,16 @@ const nextConfig: NextConfig = {
         { source: "/insights/:path*", destination: "/blog", permanent: true },
         // Prices are no longer published; the old pricing page goes to the portal.
         { source: "/web-design/pricing", destination: "/web-design", permanent: true },
+        // "Websites for <trade>" posts merged into the /web-design/<trade> pages
+        // (3 Dec 2026), so each search has one strong page instead of two
+        // competing ones.
+        { source: "/blog/websites-for-electricians-that-win-more-enquiries", destination: "/web-design/electricians", permanent: true },
+        { source: "/blog/websites-for-roofers-that-win-more-enquiries", destination: "/web-design/roofers", permanent: true },
+        { source: "/blog/websites-for-roofers-in-bolton-that-win-more-local-work", destination: "/web-design/roofers", permanent: true },
+        { source: "/blog/websites-for-joiners-in-preston-that-win-more-work", destination: "/web-design/joiners", permanent: true },
+        { source: "/blog/websites-for-bathroom-fitters-in-rochdale", destination: "/web-design/bathroom-fitters", permanent: true },
+        { source: "/blog/websites-for-builders-in-blackpool-that-win-local-work", destination: "/web-design/builders", permanent: true },
+        { source: "/blog/websites-for-painters-and-decorators-that-win-more-work", destination: "/web-design/painters-decorators", permanent: true },
       ]);
   },
 };
