@@ -4,7 +4,7 @@
  * VSL. It is labelled as an example on the page; nothing here is a real
  * customer.
  */
-import { Reveal } from "@/components/ui/Reveal";
+import { RevealCss as Reveal } from "@/components/ui/RevealCss";
 
 const CHAT: { from: "lead" | "agent"; text: string; meta?: string }[] = [
   { from: "lead", text: "Hi, can I get a quote for a rear extension?" },
@@ -91,7 +91,7 @@ export function WhatsAppDemo() {
 
               <ol className="space-y-2.5 px-3.5 py-5">
                 {CHAT.map((m, i) => (
-                  <Reveal as="li" key={i} delay={0.25 + i * 0.12} y={10} className={`flex flex-col ${m.from === "agent" ? "items-end" : "items-start"}`}>
+                  <Reveal as="li" key={i} delay={0.25 + i * 0.12} className={`flex flex-col ${m.from === "agent" ? "items-end" : "items-start"}`}>
                     <span className="sr-only">{m.from === "agent" ? "AI agent: " : "Homeowner: "}</span>
                     <p
                       className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[0.88rem] leading-snug ${

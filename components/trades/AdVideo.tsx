@@ -5,11 +5,20 @@
  * autoplay muted video), so someone arriving from the ad sees it moving
  * straight away; one tap turns the sound on and restarts it from the top.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function AdVideo({ src, poster, compact = false }: { src: string; poster?: string; compact?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
+  // Speed: the poster paints straight away, and the video file only starts
+  // downloading once the page itself has loaded, so it never holds up the form.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const go = () => setLive(true);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, []);
 
   const toggleSound = () => {
     const v = ref.current;
@@ -30,13 +39,13 @@ export function AdVideo({ src, poster, compact = false }: { src: string; poster?
     <div className={`relative overflow-hidden border border-line bg-ink transition-[border-radius] duration-300 ${compact ? "rounded-xl" : "rounded-2xl shadow-[0_30px_80px_-40px_rgba(27,26,22,0.55)]"}`}>
       <video
         ref={ref}
-        src={src}
+        src={live ? src : undefined}
         poster={poster}
         autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         controls={!muted}
         className="block aspect-video w-full bg-ink object-contain"
       />

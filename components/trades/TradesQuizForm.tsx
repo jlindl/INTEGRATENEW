@@ -6,30 +6,39 @@
  *
  * Screen 1 is name, mobile and email only, with autocomplete hints so the
  * phone fills them in. Sending it saves the lead in GoHighLevel straight away
- * (/api/book-call) and fires the Meta Lead, so nobody is lost to the questions.
- * Then one screen per question: the business name (typed), then the five tap
- * questions from lib/leadQuestions. A tap ticks the answer and moves on by
- * itself. The answers and business name go onto the same GHL contact at the
- * end (/api/trades-answers). The last screen is a typed note from Jack saying
- * he'll text them a link to book a call (the GHL workflow sends it).
+ * (/api/book-call), which also sends the Lead to Meta from the server. Then one
+ * screen per question: the business name (typed, can be skipped), then the
+ * five tap questions from lib/leadQuestions. A tap ticks the answer and moves
+ * on by itself.
  *
- * No cookies or browser pixels here (see ConsentTracking): the lead reaches
- * Meta from the server only, and Vercel's cookieless events track drop-off.
+ * Every step is saved to the same GHL contact as it happens
+ * (/api/trades-answers): the answers so far, the business name, and the
+ * "Trades form progress" field (1 Contact details ... 7 Complete), so a lead
+ * who stops halfway is still captured and GHL shows exactly where they
+ * stopped. Saves run one at a time, in order, so a later step is never
+ * overwritten by an earlier one. Vercel's cookieless events record the same
+ * steps for the drop-off chart in Jakzwite HQ.
  *
- * onProgress tells the hero which step we're on, so it can dock the video at
- * the top of the screen and keep it playing while the form runs underneath.
+ * The last screen is a typed note from Jack saying he'll text them a link to
+ * book a call (the GHL workflow sends it).
  *
- * The /ecommerce page still uses TradesLeadForm.
+ * No cookies, pixels or animation libraries here, to keep the page fast:
+ * animations are the .quiz-* classes in globals.css. The /ecommerce page
+ * still uses TradesLeadForm.
  */
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { track as vercelTrack } from "@vercel/analytics";
 import { metaServerContext, newMetaEventId } from "@/lib/metaPixel";
-import { QUESTIONS, type Answers } from "@/lib/leadQuestions";
+import { QUESTIONS, TRADES_PROGRESS, type Answers } from "@/lib/leadQuestions";
 import { TypedNote } from "@/components/trades/TypedNote";
-import { TRADES_FORM } from "@/components/trades/TradesLeadForm";
 
-const CONFIG = TRADES_FORM;
+const CONFIG = {
+  source: "Meta ads: trades landing page",
+  offerTag: "Quote engine",
+  industry: "Kitchens and bathrooms",
+  primaryFocus: "Lead generation",
+  formEvent: "Trades form",
+};
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 const CALL_FROM = "07710206066";
 
@@ -45,13 +54,16 @@ const TOTAL = 2 + QUESTIONS.length;
 
 export type QuizStage = "contact" | "quiz" | "done";
 
-function formStep(step: "1 Started" | "2 Details sent" | "3 Questions answered") {
+/** Vercel custom events, numbered so Jakzwite HQ charts them in order. */
+function vercelStep(step: string) {
   try {
     vercelTrack(CONFIG.formEvent, { step });
   } catch {
     // Analytics must never break the form.
   }
 }
+
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const buzz = () => {
   try {
@@ -73,7 +85,6 @@ const Check = ({ className = "" }: { className?: string }) => (
 );
 
 export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (stage: QuizStage, step: number, total: number) => void; onFocusField?: () => void }) {
-  const reduce = useReducedMotion();
   const [contact, setContact] = useState({ name: "", phone: "", email: "" });
   const [business, setBusiness] = useState("");
   const [step, setStep] = useState(0);
@@ -91,7 +102,8 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
   const utm = useRef<string[]>([]);
   const started = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const furthest = useRef(0);
 
   const firstName = contact.name.trim().split(/\s+/)[0] || "";
   const stage: QuizStage = done ? "done" : step === 0 ? "contact" : "quiz";
@@ -112,10 +124,47 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
     headingRef.current?.focus({ preventScroll: true });
   }, [step, done]);
 
+  /**
+   * Save where they've got to on the GHL contact. `reached` is the step just
+   * completed (1 = contact details ... TOTAL = complete). Runs after any save
+   * already in flight, and never moves the progress field backwards.
+   */
+  function saveStep(reached: number, snapshot: { answers: Answers; company: string }) {
+    furthest.current = Math.max(furthest.current, reached);
+    const progress = TRADES_PROGRESS[Math.min(furthest.current, TRADES_PROGRESS.length) - 1];
+    const final = reached >= TOTAL;
+    // Step 1 is already "2 Details sent"; the rest sit between that and "3 Questions answered".
+    if (final) vercelStep("3 Questions answered");
+    else if (reached > 1) vercelStep(`2.${reached - 1} ${progress.replace(/^\d+ /, "")}`);
+    queue.current = queue.current.then(async () => {
+      if (!token.current) return;
+      try {
+        const res = await fetch("/api/trades-answers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({
+            answersToken: token.current,
+            answers: snapshot.answers,
+            funnel: "trades",
+            company: snapshot.company.trim() || undefined,
+            progress,
+            final,
+          }),
+        });
+        if (!res.ok) throw new Error(`step not saved (${res.status})`);
+      } catch (err) {
+        // The lead is already saved and we call everyone, so carry on either way.
+        console.warn("[trades_quiz]", err instanceof Error ? err.message : err);
+      }
+    });
+    return queue.current;
+  }
+
   const begin = () => {
     if (started.current) return;
     started.current = true;
-    formStep("1 Started");
+    vercelStep("1 Started");
   };
 
   const contactValid = !!contact.name.trim() && isPhone(contact.phone) && isEmail(contact.email);
@@ -154,11 +203,13 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
-      formStep("2 Details sent");
+      vercelStep("2 Details sent");
       token.current = typeof json.answersToken === "string" ? json.answersToken : null;
       buzz();
-      if (token.current) go(1);
-      else setDone(true);
+      if (token.current) {
+        void saveStep(1, { answers: {}, company: "" });
+        go(1);
+      } else setDone(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -172,25 +223,6 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
     setStep(next);
   }
 
-  async function finish(final: Answers) {
-    setSending(true);
-    try {
-      if (!token.current) throw new Error("no answers token");
-      const res = await fetch("/api/trades-answers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answersToken: token.current, answers: final, funnel: "trades", company: business.trim() || undefined }),
-      });
-      if (!res.ok) throw new Error(`answers not saved (${res.status})`);
-    } catch (err) {
-      // The lead is already saved and we call everyone, so carry on either way.
-      console.warn(`[${CONFIG.formName}]`, err instanceof Error ? err.message : err);
-    }
-    formStep("3 Questions answered");
-    setSending(false);
-    setDone(true);
-  }
-
   function pick(key: string, option: string) {
     if (picked) return;
     buzz();
@@ -198,26 +230,26 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
     setNod(NODS[Math.floor(Math.random() * NODS.length)]);
     const next = { ...answers, [key]: option };
     setAnswers(next);
-    window.setTimeout(() => {
-      if (step + 1 < TOTAL) go(step + 1);
-      else void finish(next);
-    }, reduce ? 120 : 380);
+    const reached = step + 1;
+    const saved = saveStep(reached, { answers: next, company: business });
+    window.setTimeout(async () => {
+      if (reached < TOTAL) {
+        go(reached);
+        return;
+      }
+      setSending(true);
+      await saved;
+      setSending(false);
+      setDone(true);
+    }, reducedMotion() ? 120 : 380);
   }
-
-  const slide = {
-    initial: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d * 48 }),
-    animate: { opacity: 1, x: 0 },
-    exit: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d * -48 }),
-  };
 
   const q = step >= 2 ? QUESTIONS[step - 2] : null;
   const pct = done ? 100 : Math.round((step / TOTAL) * 100);
+  const slide = dir > 0 ? "quiz-next" : "quiz-back";
 
   return (
-    <div
-      ref={cardRef}
-      className="relative overflow-hidden rounded-[1.4rem] border border-line bg-card p-4 shadow-[0_40px_90px_-50px_rgba(27,26,22,0.45),0_2px_6px_-2px_rgba(27,26,22,0.06)] sm:p-7"
-    >
+    <div className="relative overflow-hidden rounded-[1.4rem] border border-line bg-card p-4 shadow-[0_40px_90px_-50px_rgba(27,26,22,0.45),0_2px_6px_-2px_rgba(27,26,22,0.06)] sm:p-7">
       {/* Progress: fills as they go, so the end always feels close. */}
       <div className="mb-4 flex items-center gap-3">
         {step > 1 && !done ? (
@@ -233,179 +265,169 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
           </button>
         ) : null}
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="How far through">
-          <motion.div className="h-full rounded-full bg-ink" initial={false} animate={{ width: `${Math.max(pct, 6)}%` }} transition={{ type: "spring", stiffness: 140, damping: 22 }} />
+          <div className="h-full rounded-full bg-ink transition-[width] duration-500 ease-out" style={{ width: `${Math.max(pct, 6)}%` }} />
         </div>
-        <span className="shrink-0 font-mono text-[0.72rem] tabular-nums text-ink-3">
-          {done ? "Done" : `${step + 1} of ${TOTAL}`}
-        </span>
+        <span className="shrink-0 font-mono text-[0.72rem] tabular-nums text-ink-3">{done ? "Done" : `${step + 1} of ${TOTAL}`}</span>
       </div>
 
-      <AnimatePresence mode="wait" custom={dir} initial={false}>
-        {done ? (
-          <motion.div key="done" custom={dir} variants={slide} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.28 }}>
-            <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="sr-only">
-              Thanks{firstName ? `, ${firstName}` : ""}. You&apos;re all done.
-            </h3>
-            <TypedNote
-              lines={[
-                `Cheers${firstName ? ` ${firstName}` : ""}, that's everything I need.`,
-                "I'm going to text you a link to book a quick call.",
-                `It'll come from ${CALL_FROM}, so keep an eye on your phone.`,
-              ]}
-              highlight={CALL_FROM}
-              sign="Speak soon, Jack"
-            />
-          </motion.div>
-        ) : step === 0 ? (
-          <motion.form key="contact" custom={dir} variants={slide} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }} onSubmit={sendContact} noValidate>
-            <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
-              <label>
-                Company website
-                <input ref={honeypot} type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
-              </label>
-            </div>
-            <h3 className="font-display-tuned text-[1.4rem] font-medium leading-tight text-ink sm:text-[1.55rem]">Let&apos;s see if you&apos;re a fit</h3>
-            <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">For kitchen and bathroom fitters. Your details, then a few quick taps.</p>
-
-            <div className="mt-4 grid gap-2.5">
-              {(
-                [
-                  { k: "name", label: "Your name", type: "text", ac: "name", im: "text", err: "Pop your name in." },
-                  { k: "phone", label: "Mobile number", type: "tel", ac: "tel", im: "tel", err: "We need a number to call you on." },
-                  { k: "email", label: "Email", type: "email", ac: "email", im: "email", err: "That email doesn't look right." },
-                ] as const
-              ).map((f, i) => {
-                const bad = showErrors && (f.k === "name" ? !contact.name.trim() : f.k === "phone" ? !isPhone(contact.phone) : !isEmail(contact.email));
-                return (
-                  <div key={f.k}>
-                    <label htmlFor={`tq-${f.k}`} className="sr-only">
-                      {f.label}
-                    </label>
-                    <input
-                      id={`tq-${f.k}`}
-                      name={f.ac}
-                      type={f.type}
-                      inputMode={f.im}
-                      autoComplete={f.ac}
-                      enterKeyHint={i < 2 ? "next" : "go"}
-                      placeholder={f.label}
-                      aria-invalid={bad || undefined}
-                      className={`${field} ${bad ? "border-[#b4533a]" : ""}`}
-                      value={contact[f.k]}
-                      onFocus={onFocusField}
-                      onChange={(e) => {
-                        begin();
-                        setContact((c) => ({ ...c, [f.k]: e.target.value }));
-                      }}
-                    />
-                    {bad ? <p className="mt-1 pl-1 text-[0.8rem] text-[#8a3b23]">{f.err}</p> : null}
-                  </div>
-                );
-              })}
-
-              {error ? (
-                <p className="rounded-xl border border-[#d9b4a6] bg-[#f6e9e2] px-4 py-3 text-sm text-[#8a3b23]" role="alert">
-                  {error}
-                </p>
-              ) : null}
-
-              <button type="submit" disabled={sending} className={`${primaryBtn} mt-1`}>
-                {sending ? "One sec…" : "Let's go"}
-                {!sending && (
-                  <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                    →
-                  </span>
-                )}
-              </button>
-              <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[0.78rem] leading-relaxed text-ink-3">
-                No obligation. Never shared.{" "}
-                <a href="/legal/privacy" className="underline underline-offset-2 hover:text-ink">
-                  Privacy Policy
-                </a>
-              </p>
-            </div>
-          </motion.form>
-        ) : step === 1 ? (
-          <motion.form
-            key="business"
-            custom={dir}
-            variants={slide}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={{ duration: 0.25 }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              buzz();
-              go(2);
-            }}
-          >
-            <p className="text-[0.85rem] font-medium text-ink-3">Nice to meet you{firstName ? `, ${firstName}` : ""}.</p>
-            <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-1 text-[1.4rem] font-medium leading-tight text-ink sm:text-[1.55rem]">
-              What&apos;s the business called?
-            </h3>
-            <label htmlFor="tq-business" className="sr-only">
-              Business name
+      {done ? (
+        <div key="done" className={slide}>
+          <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="sr-only">
+            Thanks{firstName ? `, ${firstName}` : ""}. You&apos;re all done.
+          </h3>
+          <TypedNote
+            lines={[
+              `Cheers${firstName ? ` ${firstName}` : ""}, that's everything I need.`,
+              "I'm going to text you a link to book a quick call.",
+              `It'll come from ${CALL_FROM}, so keep an eye on your phone.`,
+            ]}
+            highlight={CALL_FROM}
+            sign="Speak soon, Jack"
+          />
+        </div>
+      ) : step === 0 ? (
+        <form key="contact" onSubmit={sendContact} noValidate>
+          <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
+            <label>
+              Company website
+              <input ref={honeypot} type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
             </label>
-            <input
-              id="tq-business"
-              name="organization"
-              autoComplete="organization"
-              enterKeyHint="next"
-              placeholder="Business name"
-              className={`${field} mt-4`}
-              value={business}
-              onFocus={onFocusField}
-              onChange={(e) => setBusiness(e.target.value)}
-            />
-            <button type="submit" className={`${primaryBtn} mt-3`}>
-              {business.trim() ? "Next" : "Skip for now"}
-              <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
+          </div>
+          <h3 className="font-display-tuned text-[1.4rem] font-medium leading-tight text-ink sm:text-[1.55rem]">Let&apos;s see if you&apos;re a fit</h3>
+          <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">For kitchen and bathroom fitters. Your details, then a few quick taps.</p>
+
+          <div className="mt-4 grid gap-2.5">
+            {(
+              [
+                { k: "name", label: "Your name", type: "text", ac: "name", im: "text", err: "Pop your name in." },
+                { k: "phone", label: "Mobile number", type: "tel", ac: "tel", im: "tel", err: "We need a number to call you on." },
+                { k: "email", label: "Email", type: "email", ac: "email", im: "email", err: "That email doesn't look right." },
+              ] as const
+            ).map((f, i) => {
+              const bad = showErrors && (f.k === "name" ? !contact.name.trim() : f.k === "phone" ? !isPhone(contact.phone) : !isEmail(contact.email));
+              return (
+                <div key={f.k}>
+                  <label htmlFor={`tq-${f.k}`} className="sr-only">
+                    {f.label}
+                  </label>
+                  <input
+                    id={`tq-${f.k}`}
+                    name={f.ac}
+                    type={f.type}
+                    inputMode={f.im}
+                    autoComplete={f.ac}
+                    enterKeyHint={i < 2 ? "next" : "go"}
+                    placeholder={f.label}
+                    aria-invalid={bad || undefined}
+                    className={`${field} ${bad ? "border-[#b4533a]" : ""}`}
+                    value={contact[f.k]}
+                    onFocus={onFocusField}
+                    onChange={(e) => {
+                      begin();
+                      setContact((c) => ({ ...c, [f.k]: e.target.value }));
+                    }}
+                  />
+                  {bad ? <p className="mt-1 pl-1 text-[0.8rem] text-[#8a3b23]">{f.err}</p> : null}
+                </div>
+              );
+            })}
+
+            {error ? (
+              <p className="rounded-xl border border-[#d9b4a6] bg-[#f6e9e2] px-4 py-3 text-sm text-[#8a3b23]" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <button type="submit" disabled={sending} className={`${primaryBtn} mt-1`}>
+              {sending ? "One sec…" : "Let's go"}
+              {!sending && (
+                <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+              )}
             </button>
-          </motion.form>
-        ) : q ? (
-          <motion.fieldset key={q.key} custom={dir} variants={slide} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.25 }}>
-            <p className="h-5 text-[0.85rem] font-medium text-ink-3" aria-live="polite">
-              {step > 2 ? nod : "Five quick taps and you're done."}
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-[0.78rem] leading-relaxed text-ink-3">
+              No obligation. Never shared.{" "}
+              <a href="/legal/privacy" className="underline underline-offset-2 hover:text-ink">
+                Privacy Policy
+              </a>
             </p>
-            <legend className="sr-only">{q.label}</legend>
-            <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-1 text-[1.4rem] font-medium leading-tight text-ink sm:text-[1.55rem]">
-              {q.label}
-            </h3>
-            <div className={`mt-4 grid gap-2 ${q.options.length > 4 ? "grid-cols-2" : ""}`}>
-              {q.options.map((o, i) => {
-                const on = (picked ?? answers[q.key]) === o;
-                return (
-                  <motion.button
-                    key={o}
-                    type="button"
-                    aria-pressed={on}
-                    disabled={sending}
-                    onClick={() => pick(q.key, o)}
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0, scale: on && picked ? [1, 1.03, 1] : 1 }}
-                    transition={{ delay: reduce ? 0 : 0.04 * i, duration: 0.22 }}
-                    className={`flex min-h-[3.4rem] w-full items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-left text-[1rem] leading-snug transition-colors duration-150 ${
-                      on ? "border-ink bg-ink text-paper" : "border-line bg-white text-ink hover:border-ink active:bg-ink/5"
-                    }`}
+          </div>
+        </form>
+      ) : step === 1 ? (
+        <form
+          key="business"
+          className={slide}
+          onSubmit={(e) => {
+            e.preventDefault();
+            buzz();
+            void saveStep(2, { answers, company: business });
+            go(2);
+          }}
+        >
+          <p className="text-[0.85rem] font-medium text-ink-3">Nice to meet you{firstName ? `, ${firstName}` : ""}.</p>
+          <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-1 text-[1.4rem] font-medium leading-tight text-ink sm:text-[1.55rem]">
+            What&apos;s the business called?
+          </h3>
+          <label htmlFor="tq-business" className="sr-only">
+            Business name
+          </label>
+          <input
+            id="tq-business"
+            name="organization"
+            autoComplete="organization"
+            enterKeyHint="next"
+            placeholder="Business name"
+            className={`${field} mt-4`}
+            value={business}
+            onFocus={onFocusField}
+            onChange={(e) => setBusiness(e.target.value)}
+          />
+          <button type="submit" className={`${primaryBtn} mt-3`}>
+            {business.trim() ? "Next" : "Skip for now"}
+            <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
+          </button>
+        </form>
+      ) : q ? (
+        <fieldset key={q.key} className={slide}>
+          <p className="h-5 text-[0.85rem] font-medium text-ink-3" aria-live="polite">
+            {step > 2 ? nod : "Five quick taps and you're done."}
+          </p>
+          <legend className="sr-only">{q.label}</legend>
+          <h3 ref={headingRef} tabIndex={-1} style={NO_OUTLINE} className="font-display-tuned mt-1 text-[1.4rem] font-medium leading-tight text-ink sm:text-[1.55rem]">
+            {q.label}
+          </h3>
+          <div className={`mt-4 grid gap-2 ${q.options.length > 4 ? "grid-cols-2" : ""}`}>
+            {q.options.map((o, i) => {
+              const on = (picked ?? answers[q.key]) === o;
+              return (
+                <button
+                  key={o}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={sending}
+                  onClick={() => pick(q.key, o)}
+                  style={{ animationDelay: on && picked ? "0ms" : `${i * 40}ms` }}
+                  className={`flex min-h-[3.4rem] w-full items-center justify-between gap-2 rounded-2xl border px-4 py-2 text-left text-[1rem] leading-snug transition-colors duration-150 ${
+                    on && picked ? "quiz-pulse" : "quiz-rise"
+                  } ${on ? "border-ink bg-ink text-paper" : "border-line bg-white text-ink hover:border-ink active:bg-ink/5"}`}
+                >
+                  <span>{o}</span>
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${on ? "border-paper bg-paper text-ink" : "border-line"}`}
+                    aria-hidden="true"
                   >
-                    <span>{o}</span>
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${on ? "border-paper bg-paper text-ink" : "border-line"}`}
-                      aria-hidden="true"
-                    >
-                      {on ? <Check className="h-3.5 w-3.5" /> : null}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
-            {sending ? <p className="mt-3 text-center text-[0.85rem] text-ink-3">Saving…</p> : null}
-          </motion.fieldset>
-        ) : null}
-      </AnimatePresence>
+                    {on ? <Check className="h-3.5 w-3.5" /> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {sending ? <p className="mt-3 text-center text-[0.85rem] text-ink-3">Saving…</p> : null}
+        </fieldset>
+      ) : null}
     </div>
   );
 }

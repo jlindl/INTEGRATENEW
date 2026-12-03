@@ -46,6 +46,23 @@ export const QUESTIONS = [
 ] as const;
 
 /**
+ * Where a /trades lead has got to in the quiz form, saved to the GHL contact
+ * field "Trades form progress" after every step, so a lead who stops halfway
+ * still shows exactly where they stopped. One per screen: contact details,
+ * business name, then the five questions above, ending on Complete.
+ */
+export const TRADES_PROGRESS = [
+  "1 Contact details",
+  "2 Business name",
+  "3 What you do",
+  "4 Average job value",
+  "5 Monthly turnover",
+  "6 Team with capacity",
+  "7 Complete",
+] as const;
+export const TRADES_PROGRESS_FIELD = "Trades form progress";
+
+/**
  * The /ecommerce form's questions (the ecommerce offer: a custom Next.js site on Shopify, SEO and
  * 30 stories a month, from 30 Nov 2026). Saved to GHL contact fields of the same names, so
  * Jakzwite HQ scores the lead on Settings > Ideal client: ecommerce.

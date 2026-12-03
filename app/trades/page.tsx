@@ -1,11 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { preload } from "react-dom";
 import { StickyCta } from "@/components/trades/StickyCta";
 import { TradesHero } from "@/components/trades/TradesHero";
 import { WhatsAppDemo } from "@/components/trades/WhatsAppDemo";
 import { LogoMark } from "@/components/ui/LogoMark";
-import { Reveal } from "@/components/ui/Reveal";
+import { RevealCss as Reveal } from "@/components/ui/RevealCss";
 import { LEGAL_DOCS } from "@/lib/legalData";
 
 /**
@@ -27,7 +30,23 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  *
  * The video is public/Integrate_VSL.mp4 (16:9), with a poster frame at
  * public/Integrate_VSL-poster.jpg. The page checks for them at build time.
+ * To swap the VSL, run scripts/encode-vsl.sh on the new file: it makes the
+ * small 720p version and the poster (keep the video under about 6 MB).
  */
+
+/* Speed: this page swaps the 270 kB variable Fraunces files for three small
+   static cuts (opsz 90, basic Latin): 400 and 500 upright, 500 italic. Made
+   with fontTools from assets/fonts/fraunces/fraunces-100-900*.woff2. */
+const frauncesTrades = localFont({
+  src: [
+    { path: "../../assets/fonts/fraunces/fraunces-trades-400.woff2", weight: "400", style: "normal" },
+    { path: "../../assets/fonts/fraunces/fraunces-trades-500.woff2", weight: "500", style: "normal" },
+    { path: "../../assets/fonts/fraunces/fraunces-trades-500-italic.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--font-fraunces-trades",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
 
 const VIDEO_FILE = "Integrate_VSL.mp4";
 const POSTER_FILE = "Integrate_VSL-poster.jpg";
@@ -116,9 +135,15 @@ function CtaButton({ label = "See if you're a fit" }: { label?: string }) {
 export default function TradesPage() {
   const hasVideo = inPublic(VIDEO_FILE);
   const poster = inPublic(POSTER_FILE) ? `/${POSTER_FILE}` : undefined;
+  // The poster is the first big thing on screen, so fetch it before anything else.
+  if (poster && hasVideo) preload(poster, { as: "image", fetchPriority: "high" });
 
   return (
-    <main id="main" className="relative overflow-x-clip">
+    <main
+      id="main"
+      className={`relative overflow-x-clip ${frauncesTrades.variable}`}
+      style={{ "--font-display": 'var(--font-fraunces-trades), "Georgia", serif' } as CSSProperties}
+    >
       <div className="glow-accent pointer-events-none absolute inset-x-0 top-0 h-[60rem]" aria-hidden="true" />
 
       {/* First screen: the video and the quiz form, nothing else. On phones the video docks

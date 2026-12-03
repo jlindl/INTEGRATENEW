@@ -7,13 +7,12 @@
  * whole message at once; reduced motion shows it straight away.
  */
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 
 const CHAR_MS = 34;
 const PAUSE_MS: Record<string, number> = { ".": 520, ",": 220, "\n": 650 };
 
 export function TypedNote({ lines, highlight, sign }: { lines: string[]; highlight?: string; sign?: string }) {
-  const reduce = useReducedMotion();
+  const [reduce] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const full = useMemo(() => lines.join("\n"), [lines]);
   const [typing, setTyping] = useState(!reduce);
   const [count, setCount] = useState(reduce ? full.length : 0);
