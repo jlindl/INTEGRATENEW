@@ -10,7 +10,7 @@ import { Footer } from "@/components/sections/Footer";
 export const metadata: Metadata = {
   title: "Contact Integrate | Book a call",
   description:
-    "Book a call with Integrate: leave your details and we'll call you back within one business day. Or email sales@integrate.co.uk or message us on WhatsApp.",
+    "Book a call with Integrate: leave your details and we'll call you back within one business day. Or email sales@integrate-tech.co.uk or message us on WhatsApp.",
   alternates: { canonical: "/contact" },
 };
 
