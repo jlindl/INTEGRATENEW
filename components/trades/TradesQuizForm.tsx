@@ -19,8 +19,9 @@
  * overwritten by an earlier one. Vercel's cookieless events record the same
  * steps for the drop-off chart in Jakzwite HQ.
  *
- * The last screen is a typed note from Jack telling them to check WhatsApp
- * for a message to book a call (the GHL workflow sends it).
+ * The last screen is a typed note from Jack, then the booking calendar. Anyone
+ * who stops before booking is sent the link two minutes after their contact
+ * details, unless that number has already booked (lib/tradesFollowUp).
  *
  * No cookies, pixels or animation libraries here, to keep the page fast:
  * animations are the .quiz-* classes in globals.css. The /ecommerce page
@@ -31,6 +32,9 @@ import { track as vercelTrack } from "@vercel/analytics";
 import { metaServerContext, newMetaEventId } from "@/lib/metaPixel";
 import { QUESTIONS, TRADES_PROGRESS, type Answers } from "@/lib/leadQuestions";
 import { TypedNote } from "@/components/trades/TypedNote";
+
+/** The GHL "Integrate AI meeting" calendar (the sales call). NEXT_PUBLIC_TRADES_BOOKING_URL overrides it. Keep in step with lib/tradesFollowUp. */
+const BOOKING_URL = process.env.NEXT_PUBLIC_TRADES_BOOKING_URL?.trim() || "https://api.leadconnectorhq.com/widget/bookings/integrate-ai-meeting";
 
 const CONFIG = {
   source: "Meta ads: trades landing page",
@@ -103,6 +107,7 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
   const headingRef = useRef<HTMLHeadingElement>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const furthest = useRef(0);
+  const bookingCounted = useRef(false);
 
   const firstName = contact.name.trim().split(/\s+/)[0] || "";
   const stage: QuizStage = done ? "done" : step === 0 ? "contact" : "quiz";
@@ -243,6 +248,17 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
     }, reducedMotion() ? 120 : 380);
   }
 
+  // The calendar, prefilled with what they've already typed.
+  const bookingSrc = (() => {
+    const u = new URL(BOOKING_URL);
+    const [first, ...last] = contact.name.trim().split(/\s+/);
+    if (first) u.searchParams.set("first_name", first);
+    if (last.length) u.searchParams.set("last_name", last.join(" "));
+    if (contact.phone.trim()) u.searchParams.set("phone", contact.phone.trim());
+    if (contact.email.trim()) u.searchParams.set("email", contact.email.trim());
+    return u.toString();
+  })();
+
   const q = step >= 2 ? QUESTIONS[step - 2] : null;
   const pct = done ? 100 : Math.round((step / TOTAL) * 100);
   const slide = dir > 0 ? "quiz-next" : "quiz-back";
@@ -275,9 +291,20 @@ export function TradesQuizForm({ onProgress, onFocusField }: { onProgress?: (sta
             Thanks{firstName ? `, ${firstName}` : ""}. You&apos;re all done.
           </h3>
           <TypedNote
-            lines={["Thank you for filling out your form.", "Now it's time to scale.", "Please check your WhatsApp for a text to book a call."]}
-            highlight="WhatsApp"
+            lines={["Thank you for filling out your form.", "Now it's time to scale.", "Pick a time below to book your call."]}
             sign="Speak soon, Jack"
+          />
+          {/* The booking calendar, prefilled with what they typed. It fades in as the note finishes typing. */}
+          <iframe
+            src={bookingSrc}
+            title="Book a call with Jack"
+            onLoad={() => {
+              if (bookingCounted.current) return;
+              bookingCounted.current = true;
+              vercelStep("4 Booking shown");
+            }}
+            className="quiz-rise mt-5 h-[780px] w-full rounded-xl border border-line bg-white sm:h-[660px]"
+            style={{ animationDelay: "3.2s" }}
           />
         </div>
       ) : step === 0 ? (

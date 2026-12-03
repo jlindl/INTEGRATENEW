@@ -1,9 +1,10 @@
 import { NextResponse, after } from "next/server";
 import { readMetaContext, sendMetaLead } from "@/lib/metaCapi";
 import { signContactId } from "@/lib/leadAnswers";
+import { tradesBookingFollowUp } from "@/lib/tradesFollowUp";
 
 /**
- * POST /api/book-call — receives the "Book a call" form and forwards the lead
+ * POST /api/book-call: receives the "Book a call" form and forwards the lead
  * to GoHighLevel (LeadConnector).
  *
  * Two integration styles are supported, configured entirely via env vars
@@ -19,6 +20,8 @@ import { signContactId } from "@/lib/leadAnswers";
  */
 
 export const runtime = "nodejs";
+// Room for the /trades booking link follow-up, which waits two minutes after the response (lib/tradesFollowUp).
+export const maxDuration = 300;
 
 const GHL_API_BASE = process.env.GHL_API_BASE || "https://services.leadconnectorhq.com";
 const GHL_API_VERSION = "2021-07-28";
@@ -32,7 +35,7 @@ type Lead = {
   interest?: string;
   message?: string;
   source?: string;
-  // Extended "Getting Started" wizard fields — forwarded to the webhook for
+  // Extended "Getting Started" wizard fields, forwarded to the webhook for
   // mapping in a GHL Workflow. Optional so the simpler callers still work.
   firstName?: string;
   lastName?: string;
@@ -153,7 +156,7 @@ async function upsertContact(token: string, locationId: string, lead: Lead) {
   // logged rather than shown to the visitor as a failed submission.
   if (lead.message) {
     if (!contactId) {
-      console.warn("[book-call] upsert returned no contact id — note not added");
+      console.warn("[book-call] upsert returned no contact id, note not added");
       return contactId;
     }
     const noteRes = await postJson(
@@ -184,10 +187,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
 
-  // Honeypot — real users never fill this hidden field. Trimmed, so a stray
+  // Honeypot, real users never fill this hidden field. Trimmed, so a stray
   // space from an autofill can't silently bin a real lead.
   if (typeof data.company_website === "string" && data.company_website.trim()) {
-    console.warn("[book-call] rejected: honeypot filled — not delivered");
+    console.warn("[book-call] rejected: honeypot filled, not delivered");
     return NextResponse.json({ ok: true });
   }
 
@@ -245,7 +248,7 @@ export async function POST(req: Request) {
   // would throw on fetch and 502 every lead. Ignore it and use the API instead.
   const usableWebhook = webhookUrl && /^https?:\/\//.test(webhookUrl) ? webhookUrl : undefined;
   if (webhookUrl && !usableWebhook) {
-    console.error("[book-call] GHL_WEBHOOK_URL is not an http(s) URL — ignoring it; falling back to the Contacts API");
+    console.error("[book-call] GHL_WEBHOOK_URL is not an http(s) URL, ignoring it; falling back to the Contacts API");
   }
 
   // Once the lead is safely in GoHighLevel, also send it to Meta's
@@ -270,7 +273,7 @@ export async function POST(req: Request) {
   try {
     if (usableWebhook) {
       // NB: a GHL Inbound Webhook accepts the POST and returns 2xx whether or
-      // not its Workflow is published or has a "Create Contact" action — so a
+      // not its Workflow is published or has a "Create Contact" action, so a
       // 200 here does NOT prove a contact was created. Say so in the log.
       await forwardToWebhook(usableWebhook, lead);
       console.log(
@@ -283,6 +286,21 @@ export async function POST(req: Request) {
       const contactId = await upsertContact(token, locationId, lead);
       console.log(`[book-call] delivered via contacts API (${lead.email || lead.phone}): contact ${contactId ?? "id unknown"}`);
       reportToMeta();
+      // /trades leads: two minutes on, send the booking link unless that number has already booked.
+      if (contactId && lead.phone && lead.offerTag === "Quote engine") {
+        const lid = locationId;
+        after(() =>
+          tradesBookingFollowUp({
+            token,
+            locationId: lid,
+            contactId,
+            phone: lead.phone!,
+            firstName: lead.firstName || lead.name.split(/\s+/)[0],
+            lastName: lead.lastName || lead.name.split(/\s+/).slice(1).join(" ") || undefined,
+            email: lead.email,
+          }),
+        );
+      }
       // A signed handle so the /trades form can add its qualifying answers to
       // this contact afterwards (see /api/trades-answers). Never the raw id alone.
       const answersToken = contactId ? signContactId(contactId, token) : undefined;
@@ -292,7 +310,7 @@ export async function POST(req: Request) {
 
     // Not configured yet.
     if (process.env.NODE_ENV !== "production") {
-      console.warn("[book-call] GHL not configured — lead not delivered:", lead);
+      console.warn("[book-call] GHL not configured, lead not delivered:", lead);
       return NextResponse.json({ ok: true, delivered: false });
     }
     return NextResponse.json(
