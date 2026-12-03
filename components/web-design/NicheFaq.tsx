@@ -7,6 +7,29 @@
 import Link from "next/link";
 import { Reveal } from "@/components/ui/Reveal";
 import type { Niche } from "@/lib/webDesignData";
+import { getGuide } from "@/lib/nicheGuides";
+
+/** The shared FAQs for the ecommerce offer (no published price). */
+function ecommerceFaqs(trade: string): NicheFaqItem[] {
+  return [
+    {
+      q: `How much does a website for ${trade} cost?`,
+      a: "It's a monthly fee covering the store build, SEO every month and 30 story creatives a month. We go through the price on a call once we've seen your store.",
+    },
+    {
+      q: "Do I need to be on Shopify already?",
+      a: "No. If you sell on WooCommerce, Wix, Squarespace or something else, we move your products into Shopify, which runs checkout and orders behind your new site.",
+    },
+    {
+      q: "Can I still manage my products myself?",
+      a: "Yes. Products, stock, prices and orders stay in your Shopify admin, so you manage them the way you do now.",
+    },
+    {
+      q: "Do you guarantee sales or rankings?",
+      a: "No. Nobody can honestly promise rankings or sales. You get the build, SEO work every month and the stories, plus a monthly report so you can see what's changing.",
+    },
+  ];
+}
 
 export type NicheFaqItem = { q: string; a: string };
 
@@ -20,9 +43,20 @@ const INCLUDED = [
   "Small changes done for you each month: new hours, prices, photos, text",
 ];
 
+const INCLUDED_ECOMMERCE = [
+  "A custom storefront designed for your brand, built in Next.js",
+  "Shopify behind it for products, stock, checkout and orders",
+  "Products moved over and old URLs redirected if you're changing platform",
+  "Collection and product pages set up for search",
+  "SEO every month, with a report on the 1st",
+  "30 story creatives a month for Instagram and Facebook, approved by you",
+];
+
 export function nicheFaqItems(niche: Niche): NicheFaqItem[] {
   const trade = niche.name.toLowerCase();
   const one = niche.singular.toLowerCase();
+  const extra = (getGuide(niche.slug)?.faqs ?? []).map((f) => ({ q: f.q, a: f.a }));
+  if (niche.pricing === "on-call") return [...ecommerceFaqs(trade), ...extra];
   return [
     {
       q: `How much does a website for ${trade} cost?`,
@@ -38,12 +72,13 @@ export function nicheFaqItems(niche: Niche): NicheFaqItem[] {
     },
     {
       q: `Can I make changes after the site goes live?`,
-      a: `Yes. Up to 30 minutes of edits a month are included in the £30 monthly fee, so new prices, photos, opening hours or text are done for you. Bigger changes are quoted before any work starts.`,
+      a: `Yes. Up to 30 minutes of edits a month are included in your monthly fee, so new prices, photos, opening hours or text are done for you. Bigger changes are quoted before any work starts.`,
     },
     {
       q: `Do you build websites for ${trade} anywhere in the UK?`,
       a: `Yes. Integrate works with ${trade} and other trades and service businesses across the UK. Everything can be done by phone, video call and email, so it doesn't matter where you're based.`,
     },
+    ...extra,
   ];
 }
 
@@ -81,20 +116,30 @@ export function NicheFaq({
             What&rsquo;s included in a {niche.singular.toLowerCase()} website.
           </h2>
           <ul className="mt-6 flex flex-col gap-3">
-            {INCLUDED.map((item) => (
+            {(niche.pricing === "on-call" ? INCLUDED_ECOMMERCE : INCLUDED).map((item) => (
               <li key={item} className="flex gap-3 leading-snug text-mist">
                 <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-halo" />
                 {item}
               </li>
             ))}
           </ul>
-          <p className="mt-6 leading-relaxed text-mist">
-            £299 a month for your website, SEO and 30 social story creatives.{" "}
-            <Link href="/contact" className="text-ivory underline underline-offset-4 hover:text-halo">
-              get a quote for your {niche.singular.toLowerCase()} website
-            </Link>
-            .
-          </p>
+          {niche.pricing === "on-call" ? (
+            <p className="mt-6 leading-relaxed text-mist">
+              Billed monthly, priced on a call once we&rsquo;ve seen your store.{" "}
+              <Link href="/ecommerce#get-started" className="text-ivory underline underline-offset-4 hover:text-halo">
+                Tell us about your store
+              </Link>
+              .
+            </p>
+          ) : (
+            <p className="mt-6 leading-relaxed text-mist">
+              £299 a month for your website, SEO and 30 social story creatives.{" "}
+              <Link href="/contact" className="text-ivory underline underline-offset-4 hover:text-halo">
+                Get a quote for your {niche.singular.toLowerCase()} website
+              </Link>
+              .
+            </p>
+          )}
           {related.length > 0 && (
             <div className="mt-10">
               <p className="eyebrow text-halo-dim">Guides for {trade}</p>
