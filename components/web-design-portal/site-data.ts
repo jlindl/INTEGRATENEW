@@ -36,7 +36,7 @@ export const CONTACT = {
 export const COMPANY = {
   legalName: "Integrate AI Solutions Limited",
   registration:
-    "Registered in England and Wales, company no. 17340859. Registered office: 6 Aycliffe Drive, Chorley PR7 7GD.",
+    "Registered in England and Wales, company no. 17340859. Registered office: 98 Standishgate, Wigan WN1 1XA.",
   legalLinks: [
     { label: "Privacy Policy", href: `${LIVE_SITE}/legal/privacy` },
     { label: "Terms & Conditions", href: `${LIVE_SITE}/legal/terms` },
