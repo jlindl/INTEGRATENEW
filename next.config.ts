@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
         { source: "/blog/websites-for-bathroom-fitters-in-rochdale", destination: "/web-design/bathroom-fitters", permanent: true },
         { source: "/blog/websites-for-builders-in-blackpool-that-win-local-work", destination: "/web-design/builders", permanent: true },
         { source: "/blog/websites-for-painters-and-decorators-that-win-more-work", destination: "/web-design/painters-decorators", permanent: true },
+        // Merged into the two guides that support the trades offer (7 Dec 2026), so kitchen and
+        // bathroom fitters each have one strong lead generation page instead of two thin ones.
+        { source: "/blog/kitchen-fitting-leads-in-accrington", destination: "/blog/lead-generation-for-kitchen-fitters", permanent: true },
+        { source: "/blog/automation-for-bathroom-fitters-that-chases-quotes-for-you", destination: "/blog/lead-generation-for-bathroom-fitters", permanent: true },
       ]);
   },
 };
