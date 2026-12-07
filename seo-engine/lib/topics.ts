@@ -121,6 +121,8 @@ export function pickLocationTopic(
   for (const location of locations) {
     const locUses = countBy(ctx.ledger, (e) => e.key.startsWith(`location:${location.id}:`));
     for (const audience of audiences) {
+      // Online stores sell everywhere, so a town post makes no sense for them.
+      if (audience.kind === "ecommerce") continue;
       const key = `location:${location.id}:${audience.id}`;
       if (blocked(key, ctx.ledger)) continue;
 
@@ -164,7 +166,10 @@ export function pickServiceTopic(
 
   for (const service of services) {
     const svcUses = countBy(ctx.ledger, (e) => e.key.startsWith(`service:${service.id}:`));
+    const kinds = service.audienceKinds ?? ["trade", "local-business"];
     for (const audience of audiences) {
+      // Trade services are never paired with online stores, or ecommerce services with trades.
+      if (!kinds.includes(audience.kind)) continue;
       if (excludePairs.includes(`${service.id}:${audience.id}`)) continue;
       const key = `service:${service.id}:${audience.id}`;
       if (blocked(key, ctx.ledger)) continue;

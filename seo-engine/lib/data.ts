@@ -18,6 +18,8 @@ export type Service = {
   keyword: string;
   summary: string;
   relatedPaths: string[];
+  /** Which kinds of audience this service is written for. Left out, it is for trades and local businesses. */
+  audienceKinds?: Audience["kind"][];
 };
 
 export type Audience = {
@@ -25,7 +27,8 @@ export type Audience = {
   name: string;
   singular: string;
   trade: string;
-  kind: "trade" | "local-business";
+  /** "ecommerce" audiences are online stores: no location posts, and only services that list the kind. */
+  kind: "trade" | "local-business" | "ecommerce";
   jobs: string;
   webDesignPage?: string;
 };

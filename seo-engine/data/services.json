@@ -1,5 +1,5 @@
 {
-  "_readme": "Service posts pair one service with one audience (e.g. 'Meta ads for heating engineers'). Location posts pair a location with an audience and one of the locationAngles. Audiences with kind 'trade' are weighted first (the primary Meta ads target); 'local-business' audiences widen the net. webDesignPage links an audience to its /web-design/<slug> page for internal linking. excludePairs lists service:audience combinations that don't make sense. The 'websites for {audience}' service was removed on 3 Dec 2026: those searches are served by the /web-design/<trade> pages, and blog posts on the same keyword competed with them.",
+  "_readme": "Service posts pair one service with one audience (e.g. 'Meta ads for heating engineers'). Location posts pair a location with an audience and one of the locationAngles. Audiences with kind 'trade' are weighted first (the primary Meta ads target); 'local-business' audiences widen the net. webDesignPage links an audience to its /web-design/<slug> page for internal linking. excludePairs lists service:audience combinations that don't make sense. The 'websites for {audience}' service was removed on 3 Dec 2026: those searches are served by the /web-design/<trade> pages, and blog posts on the same keyword competed with them. Audiences with kind 'ecommerce' are online stores (the /ecommerce offer, added 7 Dec 2026): they get no location posts and are only paired with services whose audienceKinds includes 'ecommerce'. Services without audienceKinds are for trades and local businesses only.",
   "services": [
     {
       "id": "lead-generation",
@@ -82,6 +82,32 @@
         "/services/ai-automation",
         "/services/ai-whatsapp-assistant",
         "/contact"
+      ]
+    },
+    {
+      "id": "ecommerce-seo",
+      "name": "Ecommerce SEO",
+      "keyword": "ecommerce seo for {audience}",
+      "summary": "Monthly SEO for an online store: Search Console checked and fixed, product and collection pages tuned to what buyers search for, and new content each month, with a report on the 1st showing visitors, searches and clicks.",
+      "relatedPaths": [
+        "/ecommerce",
+        "/web-design/ecommerce"
+      ],
+      "audienceKinds": [
+        "ecommerce"
+      ]
+    },
+    {
+      "id": "story-creatives",
+      "name": "Instagram and Facebook stories",
+      "keyword": "instagram stories for {audience}",
+      "summary": "30 story creatives a month for Instagram and Facebook, made from the store's own products and offers, sent to the owner to approve, then scheduled through the month.",
+      "relatedPaths": [
+        "/ecommerce",
+        "/web-design/ecommerce"
+      ],
+      "audienceKinds": [
+        "ecommerce"
       ]
     }
   ],
@@ -272,6 +298,60 @@
       "kind": "local-business",
       "jobs": "self-assessment, bookkeeping, year-end accounts, small business clients",
       "webDesignPage": "accountants"
+    },
+    {
+      "id": "clothing-brands",
+      "name": "clothing brands",
+      "singular": "clothing brand",
+      "trade": "online clothing",
+      "kind": "ecommerce",
+      "jobs": "new collections, product drops, size guides, returns",
+      "webDesignPage": "ecommerce"
+    },
+    {
+      "id": "footwear-brands",
+      "name": "footwear brands",
+      "singular": "footwear brand",
+      "trade": "online footwear",
+      "kind": "ecommerce",
+      "jobs": "new colourways, sizing questions, gifting seasons",
+      "webDesignPage": "ecommerce"
+    },
+    {
+      "id": "homeware-brands",
+      "name": "homeware brands",
+      "singular": "homeware brand",
+      "trade": "online homeware",
+      "kind": "ecommerce",
+      "jobs": "room collections, seasonal ranges, delivery of bulky items",
+      "webDesignPage": "ecommerce"
+    },
+    {
+      "id": "beauty-brands",
+      "name": "beauty brands",
+      "singular": "beauty brand",
+      "trade": "online beauty",
+      "kind": "ecommerce",
+      "jobs": "skincare and haircare ranges, repeat orders, gift sets",
+      "webDesignPage": "ecommerce"
+    },
+    {
+      "id": "jewellery-brands",
+      "name": "jewellery brands",
+      "singular": "jewellery brand",
+      "trade": "online jewellery",
+      "kind": "ecommerce",
+      "jobs": "gift occasions, personalised pieces, ring sizing",
+      "webDesignPage": "ecommerce"
+    },
+    {
+      "id": "pet-brands",
+      "name": "pet brands",
+      "singular": "pet brand",
+      "trade": "online pet supplies",
+      "kind": "ecommerce",
+      "jobs": "repeat food and treat orders, accessories, seasonal gifts",
+      "webDesignPage": "ecommerce"
     }
   ],
   "locationAngles": [
