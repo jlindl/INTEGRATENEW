@@ -26,6 +26,8 @@ export function sitePages(): LinkTarget[] {
   return [
     { path: config.site.contactPath, label: "Contact page (enquiry form, email, WhatsApp)" },
     { path: "/book", label: "Book a call with Integrate" },
+    { path: "/trades", label: "Offer page for kitchen and bathroom fitting companies: booked quotes from Meta ads (link here only in articles written for kitchen fitters or bathroom fitters)" },
+    { path: "/ecommerce", label: "Offer page for online stores: a custom store, monthly SEO and story creatives (link here only in articles written for online stores)" },
     { path: "/web-design", label: "Integrate Web Design: websites and apps" },
     ...NICHES.map((n) => ({ path: `/web-design/${n.slug}`, label: `Web design for ${n.name.toLowerCase()}` })),
     { path: "/services", label: "All Integrate services" },
