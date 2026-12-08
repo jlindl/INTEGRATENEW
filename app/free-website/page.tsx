@@ -237,9 +237,28 @@ function WhatYouGet() {
   );
 }
 
-/** Real client sites, from the homepage's PROOF list. Local and service businesses first. */
-const WORK_ORDER = ["A La Parrilla", "FV Joinery", "Allied Insurance", "Polished Insurance", "Ramsay Timber", "FunSmile"];
-const WORK = WORK_ORDER.map((n) => PROOF.clients.find((c) => c.name === n)).filter((c): c is (typeof PROOF.clients)[number] => !!c);
+/** Real client sites: most from the homepage's PROOF list, plus newer builds not on the homepage yet. */
+type WorkItem = (typeof PROOF.clients)[number];
+const EXTRA_WORK: WorkItem[] = [
+  {
+    name: "Prestige Cheshire Detailing",
+    industry: "Mobile car detailing",
+    built: "Web design",
+    url: "https://prestigecheshiredetailing.com/",
+    host: "prestigecheshiredetailing.com",
+    img: "/media/proof/prestige-cheshire-detailing.webp",
+  },
+  {
+    name: "Accident Care",
+    industry: "Non-fault accident claims",
+    built: "Web design",
+    url: "https://accident-care.co.uk/",
+    host: "accident-care.co.uk",
+    img: "/media/proof/accident-care.webp",
+  },
+];
+const WORK_ORDER = ["Prestige Cheshire Detailing", "Accident Care", "A La Parrilla", "FV Joinery", "Polished Insurance", "CloudKicks", "PoundMart"];
+const WORK = WORK_ORDER.map((n) => [...EXTRA_WORK, ...PROOF.clients].find((c) => c.name === n)).filter((c): c is WorkItem => !!c);
 
 function OurWork() {
   return (
@@ -263,7 +282,7 @@ function OurWork() {
       </R>
       <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {WORK.map((c, i) => (
-          <R as="li" key={c.name} delay={0.05 * (i % 3)}>
+          <R as="li" key={c.name} delay={0.05 * (i % 3)} className={WORK.length % 3 === 1 && i === WORK.length - 1 ? "lg:col-start-2" : ""}>
             <a
               href={c.url}
               target="_blank"
