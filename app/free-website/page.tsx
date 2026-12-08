@@ -272,11 +272,11 @@ function OurWork() {
           <p className="mt-5 max-w-[50ch] leading-relaxed text-ink-2">Real sites for real businesses. Each one opens the live site.</p>
         </div>
         <Link
-          href={PROOF.allHref}
+          href="/web-design"
           prefetch={false}
           className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-ink underline decoration-line-2 underline-offset-[6px] transition-colors hover:decoration-ink lg:self-auto"
         >
-          {PROOF.allLabel}
+          See our web design
           <span aria-hidden="true">→</span>
         </Link>
       </R>
