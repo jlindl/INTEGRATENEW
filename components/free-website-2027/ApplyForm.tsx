@@ -16,14 +16,24 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
 import { isUkPhone, toE164 } from "@/lib/blackFriday";
-import { AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, PICKED, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
+import { AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, PICKED, PLAN_MONTHLY, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
 
 const WEBSITE_OPTIONS = ["Yes", "No"] as const;
 type WebsiteAnswer = (typeof WEBSITE_OPTIONS)[number] | "";
 
+const PLAN_OPTIONS = ["Yes", "No", "Not sure yet"] as const;
+type PlanAnswer = (typeof PLAN_OPTIONS)[number] | "";
+
+/** Optional brief fields: inspiration, colours and socials. */
+const BRIEF_FIELDS: { key: "inspo" | "colours" | "socials"; label: string; placeholder: string }[] = [
+  { key: "inspo", label: "Any websites you like the look of?", placeholder: "Paste a link or two" },
+  { key: "colours", label: "Colours or style ideas", placeholder: "For example, dark green and gold, clean and modern" },
+  { key: "socials", label: "Your socials", placeholder: "Instagram, Facebook or TikTok links" },
+];
+
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
-type Fields = { name: string; business: string; does: string; town: string; phone: string; email: string; extra: string };
+type Fields = { name: string; business: string; does: string; town: string; phone: string; email: string; inspo: string; colours: string; socials: string; extra: string };
 type Status = "idle" | "submitting" | "success" | "error";
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -48,7 +58,58 @@ const Check = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-const TEXT_FIELDS: { key: keyof Omit<Fields, "extra">; label: string; auto?: string; type?: string; mode?: "tel" | "email"; placeholder?: string; wide?: boolean }[] = [
+function RadioGroup({
+  name,
+  legend,
+  hint,
+  options,
+  value,
+  onChange,
+  error,
+}: {
+  name: string;
+  legend: string;
+  hint?: string;
+  options: readonly string[];
+  value: string;
+  onChange: (v: string) => void;
+  error: string;
+}) {
+  return (
+    <fieldset className="mt-5" aria-describedby={error ? `fw-${name}-err` : hint ? `fw-${name}-hint` : undefined}>
+      <legend className={label}>{legend}</legend>
+      {hint ? (
+        <p id={`fw-${name}-hint`} className="-mt-0.5 mb-2.5 text-[0.82rem] leading-relaxed text-ink-3">
+          {hint}
+        </p>
+      ) : null}
+      <div className={`grid gap-2 ${options.length === 3 ? "sm:grid-cols-3" : "grid-cols-2"}`}>
+        {options.map((opt, i) => (
+          <label
+            key={opt}
+            className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2.5 text-[0.92rem] font-medium leading-snug transition-[border-color,box-shadow] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink/20 ${
+              value === opt ? "border-ink text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]" : `${error ? "border-[#b4533a]" : "border-line"} text-ink-2 hover:border-ink/40`
+            }`}
+          >
+            <input
+              id={`fw-${name}-${i}`}
+              type="radio"
+              name={`fw-${name}`}
+              value={opt}
+              checked={value === opt}
+              onChange={() => onChange(opt)}
+              className="h-4 w-4 shrink-0 accent-[#1b1a16]"
+            />
+            {opt}
+          </label>
+        ))}
+      </div>
+      {error ? <FieldError id={`fw-${name}-err`}>{error}</FieldError> : null}
+    </fieldset>
+  );
+}
+
+const TEXT_FIELDS: { key: "name" | "business" | "does" | "town" | "phone" | "email"; label: string; auto?: string; type?: string; mode?: "tel" | "email"; placeholder?: string; wide?: boolean }[] = [
   { key: "name", label: "Your name", auto: "name" },
   { key: "business", label: "Business name", auto: "organization" },
   { key: "does", label: "What does your business do?", placeholder: "For example, a joinery firm", wide: true },
@@ -58,7 +119,8 @@ const TEXT_FIELDS: { key: keyof Omit<Fields, "extra">; label: string; auto?: str
 ];
 
 export function ApplyForm() {
-  const [f, setF] = useState<Fields>({ name: "", business: "", does: "", town: "", phone: "", email: "", extra: "" });
+  const [f, setF] = useState<Fields>({ name: "", business: "", does: "", town: "", phone: "", email: "", inspo: "", colours: "", socials: "", extra: "" });
+  const [plan, setPlan] = useState<PlanAnswer>("");
   const [website, setWebsite] = useState<WebsiteAnswer>("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +157,7 @@ export function ApplyForm() {
     phone: !isUkPhone(f.phone) ? "Please enter a UK phone number, like 07700 900123." : "",
     email: !isEmail(f.email.trim()) ? "Please enter a valid email." : "",
     website: !website ? "Please choose one." : "",
+    plan: !plan ? "Please choose one." : "",
   };
   const valid = Object.values(errors).every((e) => !e);
   const err = (k: keyof typeof errors) => (showErrors && errors[k] ? errors[k] : "");
@@ -106,7 +169,8 @@ export function ApplyForm() {
       setShowErrors(true);
       const first = TEXT_FIELDS.map((t) => t.key).find((k) => errors[k]);
       if (first) document.getElementById(`fw-${first}`)?.focus();
-      else document.getElementById("fw-website-0")?.focus();
+      else if (errors.website) document.getElementById("fw-website-0")?.focus();
+      else document.getElementById("fw-plan-0")?.focus();
       return;
     }
     setShowErrors(false);
@@ -124,6 +188,10 @@ export function ApplyForm() {
       `What the business does: ${f.does.trim()}`,
       `Town or city: ${f.town.trim()}`,
       `Has a website now: ${website}`,
+      f.inspo.trim() ? `Websites they like: ${f.inspo.trim()}` : "",
+      f.colours.trim() ? `Colours or style ideas: ${f.colours.trim()}` : "",
+      f.socials.trim() ? `Socials: ${f.socials.trim()}` : "",
+      `Wants us to host and manage it (£${PLAN_MONTHLY}/month): ${plan}`,
       f.extra.trim() ? `Anything else: ${f.extra.trim()}` : "",
       utm.current.length ? `Ad: ${utm.current.join(", ")}` : "",
     ]
@@ -156,7 +224,7 @@ export function ApplyForm() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
-      track("generate_lead", { form: "free_website_2027", source: LEAD_SOURCE, has_website: website });
+      track("generate_lead", { form: "free_website_2027", source: LEAD_SOURCE, has_website: website, wants_plan: plan });
       metaSetUserData({ email, phone, firstName, lastName });
       metaTrack("Lead", { content_name: "27 for 2027", content_category: f.does.trim() }, metaEventId);
       setStatus("success");
@@ -218,31 +286,40 @@ export function ApplyForm() {
         ))}
       </div>
 
-      <fieldset className="mt-5" aria-describedby={err("website") ? "fw-website-err" : undefined}>
-        <legend className={label}>Do you have a website right now?</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {WEBSITE_OPTIONS.map((opt, i) => (
-            <label
-              key={opt}
-              className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2.5 text-[0.92rem] font-medium leading-snug transition-[border-color,box-shadow] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink/20 ${
-                website === opt ? "border-ink text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]" : `${err("website") ? "border-[#b4533a]" : "border-line"} text-ink-2 hover:border-ink/40`
-              }`}
-            >
-              <input
-                id={`fw-website-${i}`}
-                type="radio"
-                name="fw-website"
-                value={opt}
-                checked={website === opt}
-                onChange={() => setWebsite(opt)}
-                className="h-4 w-4 shrink-0 accent-[#1b1a16]"
-              />
-              {opt}
+      <RadioGroup
+        name="website"
+        legend="Do you have a website right now?"
+        options={WEBSITE_OPTIONS}
+        value={website}
+        onChange={(v) => setWebsite(v as WebsiteAnswer)}
+        error={err("website")}
+      />
+
+      <p className="mt-7 border-t border-line pt-5 text-[0.95rem] font-semibold text-ink">
+        Help us design it <span className="font-normal text-ink-3">(all optional)</span>
+      </p>
+      <div className="mt-3 grid gap-4">
+        {BRIEF_FIELDS.map((b) => (
+          <div key={b.key}>
+            <label htmlFor={`fw-${b.key}`} className={label}>
+              {b.label}
             </label>
-          ))}
-        </div>
-        {err("website") && <FieldError id="fw-website-err">{err("website")}</FieldError>}
-      </fieldset>
+            <input id={`fw-${b.key}`} type="text" className={`${field} border-line`} placeholder={b.placeholder} value={f[b.key]} onChange={(e) => set(b.key, e.target.value)} />
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-7 border-t border-line pt-5">
+        <RadioGroup
+          name="plan"
+          legend={`Would you like us to host and manage your website for £${PLAN_MONTHLY} a month?`}
+          hint="Covers hosting, maintenance and unlimited changes. No minimum term, and it doesn't affect your application."
+          options={PLAN_OPTIONS}
+          value={plan}
+          onChange={(v) => setPlan(v as PlanAnswer)}
+          error={err("plan")}
+        />
+      </div>
 
       <div className="mt-5">
         <label htmlFor="fw-extra" className={label}>
