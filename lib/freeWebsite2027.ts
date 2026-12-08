@@ -1,0 +1,44 @@
+/**
+ * 27 for 2027: every fact /free-website states, in one place.
+ *
+ * Copy rules (same as /black-friday): British English, no em dashes, no
+ * exclamation marks, and nothing that isn't true. The facts below are the
+ * ones Jack confirmed for the press release. Don't add build details (page
+ * counts, timelines per site, hosting terms without the plan) until he has
+ * confirmed them.
+ */
+
+/** How many free builds are on offer. */
+export const TOTAL_BUILDS = 27;
+
+/** Where applicants must be based. */
+export const AREAS = ["Lancashire", "Greater Manchester", "Merseyside"] as const;
+export const AREAS_TEXT = "Lancashire, Greater Manchester or Merseyside";
+
+/** The optional aftercare plan. */
+export const PLAN_MONTHLY = 40;
+
+/**
+ * Applications close at 23:59 on 1 February 2027, Europe/London. The UK is
+ * on GMT in February, so London time and UTC are the same.
+ */
+export const DEADLINE_ISO = "2027-02-01T23:59:00+00:00";
+export const DEADLINE_MS = Date.parse(DEADLINE_ISO);
+
+/** Plain-English dates used in the copy. */
+export const CLOSES = "1 February";
+export const PICKED = "1 February";
+export const BUILT_BY = "the end of February";
+
+/** GoHighLevel tag and source for applications. */
+export const LEAD_TAG = "free-website-2027";
+export const LEAD_SOURCE = "27 for 2027 page";
+
+export const PAGE_PATH = "/free-website";
+
+export type ApplyState = "open" | "closed";
+
+/** Whether applications are open. Pass server time where you can. */
+export function applyState(now: number = Date.now()): ApplyState {
+  return now >= DEADLINE_MS ? "closed" : "open";
+}
