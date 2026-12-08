@@ -257,7 +257,7 @@ const EXTRA_WORK: WorkItem[] = [
     img: "/media/proof/accident-care.webp",
   },
 ];
-const WORK_ORDER = ["Prestige Cheshire Detailing", "Accident Care", "A La Parrilla", "FV Joinery", "Polished Insurance", "Allied Insurance", "CloudKicks", "PoundMart", "FunSmile", "ModelMentions"];
+const WORK_ORDER = ["Prestige Cheshire Detailing", "Accident Care", "A La Parrilla", "FV Joinery", "Polished Insurance", "Allied Insurance", "CloudKicks", "PoundMart", "FunSmile"];
 const WORK = WORK_ORDER.map((n) => [...EXTRA_WORK, ...PROOF.clients].find((c) => c.name === n)).filter((c): c is WorkItem => !!c);
 
 function OurWork() {
