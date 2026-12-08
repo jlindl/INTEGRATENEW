@@ -75,6 +75,11 @@ export function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** "2" when both ends match, otherwise "1 to 2". */
+export function span(min: number, max: number): string {
+  return min === max ? `${min}` : `${min} to ${max}`;
+}
+
 /** Today's date in the UK, as YYYY-MM-DD. */
 export function ukToday(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());

@@ -1,10 +1,10 @@
 /**
- * Structured data for a blog post: BlogPosting, a BreadcrumbList, and for
- * posts tied to a place or service, a Service node describing what Integrate
- * offers and where. No address or ratings are asserted, only facts the post
+ * Structured data for a blog post: BlogPosting, a BreadcrumbList, a FAQPage
+ * built from the post's own FAQ section, and for posts tied to a place or
+ * service, a Service node describing what Integrate offers and where. No address or ratings are asserted, only facts the post
  * itself establishes.
  */
-import type { Post } from "@/lib/blog";
+import { postFaqs, type Post } from "@/lib/blog";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
 export function PostJsonLd({ post }: { post: Post }) {
@@ -32,7 +32,9 @@ export function PostJsonLd({ post }: { post: Post }) {
         }
       : undefined;
 
-  const graph = [
+  const faqs = postFaqs(post.body);
+
+  const graph: Record<string, unknown>[] = [
     org,
     {
       "@type": "BlogPosting",
@@ -60,6 +62,18 @@ export function PostJsonLd({ post }: { post: Post }) {
       ],
     },
   ];
+
+  if (faqs.length) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${url}#faq`,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
 
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
