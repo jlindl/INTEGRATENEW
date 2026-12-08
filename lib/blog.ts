@@ -26,7 +26,9 @@ export type Post = {
   date: string;
   /** Human label shown on the page, e.g. "24 June 2026". */
   dateLabel: string;
+  /** Machine date (YYYY-MM-DD) of the last edit. Feeds "Updated", dateModified and the sitemap. */
   updated?: string;
+  updatedLabel?: string;
   type: PostType;
   /** Eyebrow label on cards and the breadcrumb. */
   category: string;
@@ -81,9 +83,69 @@ export function countWords(mdx: string): number {
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_`~-]/g, " ")
+    .replace(/[#>*_`~|-]/g, " ")
     .split(/\s+/)
     .filter(Boolean).length;
+}
+
+/** Inline markdown down to the text a reader sees. */
+function inlineText(md: string): string {
+  return md
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Anchor id for a heading. The post template and the MDX renderer both use this, so links match. */
+export function headingId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const FAQ_HEADING = /^frequently asked questions/i;
+
+/** The "## " sections of a post (not the FAQ), for the "On this page" list. */
+export function postHeadings(body: string): { id: string; text: string }[] {
+  const seen = new Set<string>();
+  const out: { id: string; text: string }[] = [];
+  for (const line of body.split(/\r?\n/)) {
+    const m = /^##\s+(.+?)\s*#*\s*$/.exec(line);
+    if (!m) continue;
+    const text = inlineText(m[1]);
+    const id = headingId(text);
+    if (!id || seen.has(id) || FAQ_HEADING.test(text)) continue;
+    seen.add(id);
+    out.push({ id, text });
+  }
+  return out;
+}
+
+/** Questions and answers from the post's "Frequently asked questions" section, for FAQ schema. */
+export function postFaqs(body: string): { question: string; answer: string }[] {
+  const lines = body.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^##\s/.test(l) && FAQ_HEADING.test(l.replace(/^##\s+/, "")));
+  if (start === -1) return [];
+  const out: { question: string; answer: string }[] = [];
+  let current: { question: string; answer: string[] } | null = null;
+  const push = () => {
+    const answer = current ? inlineText(current.answer.join(" ").replace(/^\s*(?:[-*]|\d+\.)\s+/gm, "")) : "";
+    if (current && answer) out.push({ question: current.question, answer });
+  };
+  for (const line of lines.slice(start + 1)) {
+    if (/^##\s/.test(line)) break;
+    const q = /^###\s+(.+?)\s*$/.exec(line);
+    if (q) {
+      push();
+      current = { question: inlineText(q[1]), answer: [] };
+    } else if (current) current.answer.push(line);
+  }
+  push();
+  return out;
 }
 
 function parsePost(file: string): Post {
@@ -95,6 +157,9 @@ function parsePost(file: string): Post {
 
   const date = str(data, "date", file)!;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail(file, `"date" must be YYYY-MM-DD`);
+
+  const updated = str(data, "updated", file, false);
+  if (updated && !/^\d{4}-\d{2}-\d{2}$/.test(updated)) fail(file, `"updated" must be YYYY-MM-DD`);
 
   const type = str(data, "type", file) as PostType;
   if (type !== "location" && type !== "service") fail(file, `"type" must be "location" or "service"`);
@@ -110,7 +175,8 @@ function parsePost(file: string): Post {
     excerpt: str(data, "excerpt", file)!,
     date,
     dateLabel: formatDateLabel(date),
-    updated: str(data, "updated", file, false),
+    updated,
+    updatedLabel: updated ? formatDateLabel(updated) : undefined,
     type,
     category: str(data, "category", file, false) ?? (type === "location" ? "Local guides" : "Playbooks"),
     targetKeyword: str(data, "targetKeyword", file)!,

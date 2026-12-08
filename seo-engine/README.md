@@ -21,7 +21,8 @@ It publishes articles only; nothing is posted to social media. See [Social media
    - the local notes for the place
    - the list of pages that exist, so links can only point at real pages
 3. **Check.** [lib/gate.ts](lib/gate.ts) rejects the post if any of these fail:
-   - word count out of range (location posts 900 to 1,400, service posts 1,200 to 1,800)
+   - word count out of range (location posts 1,300 to 1,900, service posts 1,800 to 2,600)
+   - not in the post format below: first paragraph over 70 words, fewer than 6 `##` sections or fewer than 2 worded as questions, no comparison table (or a malformed one), no numbered checklist of 5 or more steps, an FAQ answer outside 30 to 110 words
    - a body cut off mid-sentence
    - an em dash anywhere, or a spaced hyphen or double hyphen used as a dash
    - a banned phrase, including unverified claims like "our clients" or "we've seen"
@@ -32,16 +33,29 @@ It publishes articles only; nothing is posted to social media. See [Social media
    - any external link
    - duplicate slug or title, or a title too close to an existing one
    - body too similar to an existing post (word 5-gram Jaccard above 0.3)
-   - FAQ section missing, or not 3 to 5 questions
+   - FAQ section missing, or not 5 to 6 questions
    - location posts only: the town named fewer than 3 times, or fewer than 2 nearby towns named
-   - anything that isn't plain markdown (HTML, code, curly braces, import/export), or MDX that doesn't compile
-4. **Retry once.** If the gate fails, the model gets the list of failures and writes the post again. If it fails a second time:
+   - anything that isn't plain markdown (HTML, code, curly braces, import/export; tables are allowed), or MDX that doesn't compile
+4. **Retry**, up to twice. If the gate fails, the model gets the list of failures and writes the post again. If it still fails:
    - the post is skipped for the day
    - it's recorded as `failed` in the ledger
    - a GitHub issue is opened
 
    A topic that fails twice is retired. A problem with the API itself stops the run without recording anything (bad key, no credit, outage); it doesn't count against the topic.
 5. **Save.** The post goes to `content/blog/<slug>.mdx`, and the topic is added to [data/ledger.json](data/ledger.json).
+
+## Post format
+
+Every post, location or service, is written so that AI assistants (ChatGPT, Perplexity, Google AI Overviews) and search engines can quote a passage from it without the rest of the page:
+
+- The first sentence answers the question in the title. The first paragraph is the short answer, the second the main exception, the third what the post covers.
+- Six or more `##` sections (eight to ten is usual in a service post). At least two are worded as the question a person would type. Every section opens with its answer and makes sense read alone.
+- One comparison table (situation, what usually happens, what to check) and one numbered checklist.
+- Five or six FAQs at the end, each answer complete in itself. The site turns these into FAQ schema.
+
+The numbers live in `config.ts` under `article.format`. The table and checklist restate what the post explains: they are never a place for a figure the rules would not allow in a sentence.
+
+Posts dated before `article.format.since` were written to the older, shorter shape. `npm run seo:check` still passes them against the old minimums (`article.legacy`) and lists what they are missing as notes, so they can be brought into the format when next edited.
 
 Posts have no generated images. The blog shows its standard drawn cover for them.
 

@@ -8,7 +8,7 @@ import { ContactCta } from "@/components/blog/ContactCta";
 import { PostBody } from "@/components/blog/mdx";
 import { PostJsonLd } from "@/components/blog/PostJsonLd";
 import { PreferredSourceCard } from "@/components/blog/PreferredSourceCard";
-import { allPostSlugs, getPost, getRelatedPosts } from "@/lib/blog";
+import { allPostSlugs, getPost, getRelatedPosts, postHeadings } from "@/lib/blog";
 import { hubForService, getHub } from "@/lib/serviceHubs";
 
 type Params = { slug: string };
@@ -67,6 +67,7 @@ export default async function BlogPost({
   const post = getPost(slug);
   if (!post) notFound();
   const related = getRelatedPosts(post);
+  const sections = postHeadings(post.body);
   const hub = hubForService(post.service) ?? (post.type === "location" ? getHub("lead-generation") : undefined);
 
   return (
@@ -92,10 +93,23 @@ export default async function BlogPost({
             </span>
           </Reveal>
 
+          {/* Deck: the one-line summary, same text as the meta description */}
+          <Reveal as="p" delay={0.09} className="mt-6 text-xl leading-relaxed text-ink-2">
+            {post.description}
+          </Reveal>
+
           <Reveal delay={0.12} className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-8 font-mono text-[0.75rem] text-ink-3">
             <span>{post.author}</span>
             <span className="h-[3px] w-[3px] rounded-full bg-line-2" aria-hidden="true" />
             <time dateTime={post.date}>{post.dateLabel}</time>
+            {post.updated && post.updated !== post.date && (
+              <>
+                <span className="h-[3px] w-[3px] rounded-full bg-line-2" aria-hidden="true" />
+                <span>
+                  Updated <time dateTime={post.updated}>{post.updatedLabel}</time>
+                </span>
+              </>
+            )}
             <span className="h-[3px] w-[3px] rounded-full bg-line-2" aria-hidden="true" />
             <span>{post.readMinutes} min read</span>
           </Reveal>
@@ -113,6 +127,27 @@ export default async function BlogPost({
                   className="object-cover"
                 />
               </div>
+            </Reveal>
+          )}
+
+          {/* On this page: every section, linked. One column, so it shows on phones too. */}
+          {sections.length > 1 && (
+            <Reveal delay={0.15} className="mt-10">
+              <nav aria-label="On this page" className="rounded-2xl bg-card p-6 hairline">
+                <p className="font-mono text-[0.72rem] uppercase tracking-[0.16em] text-ink-3">On this page</p>
+                <ol className="mt-4 space-y-2.5">
+                  {sections.map((s) => (
+                    <li key={s.id}>
+                      <a
+                        href={`#${s.id}`}
+                        className="leading-snug text-ink-2 underline decoration-accent/60 decoration-1 underline-offset-4 transition-colors hover:text-ink"
+                      >
+                        {s.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
             </Reveal>
           )}
 

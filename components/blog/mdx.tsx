@@ -7,9 +7,11 @@
  * quality gate rejects import/export statements and unknown components).
  */
 import Link from "next/link";
-import type { ComponentPropsWithoutRef } from "react";
+import { isValidElement, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import * as runtime from "react/jsx-runtime";
 import { evaluate } from "@mdx-js/mdx";
+import remarkGfm from "remark-gfm";
+import { headingId } from "@/lib/blog";
 import { ContactCta } from "@/components/blog/ContactCta";
 
 function A({ href = "", children, ...rest }: ComponentPropsWithoutRef<"a">) {
@@ -29,10 +31,20 @@ function A({ href = "", children, ...rest }: ComponentPropsWithoutRef<"a">) {
   );
 }
 
+/** The text of a heading, whatever inline formatting it carries. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
+
 const components = {
+  // Each section heading carries an id so the "On this page" list can link to it.
   h2: (p: ComponentPropsWithoutRef<"h2">) => (
     <h2
-      className="font-display-tuned mt-14 text-[clamp(1.6rem,3vw,2.1rem)] font-medium leading-tight text-ink"
+      id={headingId(textOf(p.children)) || undefined}
+      className="font-display-tuned mt-14 scroll-mt-28 text-[clamp(1.6rem,3vw,2.1rem)] font-medium leading-tight text-ink"
       {...p}
     />
   ),
@@ -55,6 +67,18 @@ const components = {
   ),
   strong: (p: ComponentPropsWithoutRef<"strong">) => <strong className="font-semibold text-ink" {...p} />,
   hr: () => <hr className="my-12 border-line" />,
+  // Tables scroll sideways inside their own frame, so a wide one never pushes the page on a phone.
+  table: (p: ComponentPropsWithoutRef<"table">) => (
+    <div className="mt-8 overflow-x-auto rounded-2xl bg-card hairline" tabIndex={0} role="region" aria-label="Table">
+      <table className="w-full min-w-[34rem] border-collapse text-left text-base leading-relaxed text-ink-2" {...p} />
+    </div>
+  ),
+  thead: (p: ComponentPropsWithoutRef<"thead">) => <thead className="border-b border-line-2" {...p} />,
+  tr: (p: ComponentPropsWithoutRef<"tr">) => <tr className="border-b border-line last:border-b-0" {...p} />,
+  th: (p: ComponentPropsWithoutRef<"th">) => (
+    <th scope="col" className="px-5 py-4 align-bottom font-mono text-[0.72rem] font-medium uppercase tracking-[0.14em] text-ink-3" {...p} />
+  ),
+  td: (p: ComponentPropsWithoutRef<"td">) => <td className="px-5 py-4 align-top first:font-medium first:text-ink" {...p} />,
   a: A,
   ContactCta,
 };
@@ -63,6 +87,10 @@ const components = {
 export const MDX_COMPONENT_NAMES = ["ContactCta"] as const;
 
 export async function PostBody({ source }: { source: string }) {
-  const { default: Content } = await evaluate(source, { ...runtime });
+  // GFM adds markdown tables. Single tildes stay literal, so "~10 minutes" is never struck through.
+  const { default: Content } = await evaluate(source, {
+    ...runtime,
+    remarkPlugins: [[remarkGfm, { singleTilde: false }]],
+  });
   return <Content components={components} />;
 }
