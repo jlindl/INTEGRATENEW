@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
@@ -18,6 +19,7 @@ import {
   TOTAL_BUILDS,
   applyState,
 } from "@/lib/freeWebsite2027";
+import { PROOF } from "@/lib/film/content";
 import { LEGAL_DOCS } from "@/lib/legalData";
 import "../black-friday/black-friday.css";
 
@@ -235,6 +237,85 @@ function WhatYouGet() {
   );
 }
 
+/** Real client sites: most from the homepage's PROOF list, plus newer builds not on the homepage yet. */
+type WorkItem = (typeof PROOF.clients)[number];
+const EXTRA_WORK: WorkItem[] = [
+  {
+    name: "Prestige Cheshire Detailing",
+    industry: "Mobile car detailing",
+    built: "Web design",
+    url: "https://prestigecheshiredetailing.com/",
+    host: "prestigecheshiredetailing.com",
+    img: "/media/proof/prestige-cheshire-detailing.webp",
+  },
+  {
+    name: "Accident Care",
+    industry: "Non-fault accident claims",
+    built: "Web design",
+    url: "https://accident-care.co.uk/",
+    host: "accident-care.co.uk",
+    img: "/media/proof/accident-care.webp",
+  },
+];
+const WORK_ORDER = ["Prestige Cheshire Detailing", "Accident Care", "A La Parrilla", "FV Joinery", "Polished Insurance", "Allied Insurance", "CloudKicks", "PoundMart", "FunSmile"];
+const WORK = WORK_ORDER.map((n) => [...EXTRA_WORK, ...PROOF.clients].find((c) => c.name === n)).filter((c): c is WorkItem => !!c);
+
+function OurWork() {
+  return (
+    <section id="work" aria-labelledby="work-title" className={`${wrap} py-16 lg:py-20`}>
+      <R className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <p className={eyebrow}>Our work</p>
+          <h2 id="work-title" className={h2}>
+            Websites we&apos;ve <span className="bf-em">already built.</span>
+          </h2>
+          <p className="mt-5 max-w-[50ch] leading-relaxed text-ink-2">Real sites for real businesses. Each one opens the live site.</p>
+        </div>
+        <Link
+          href="/web-design"
+          prefetch={false}
+          className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-ink underline decoration-line-2 underline-offset-[6px] transition-colors hover:decoration-ink lg:self-auto"
+        >
+          See our web design
+          <span aria-hidden="true">→</span>
+        </Link>
+      </R>
+      <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {WORK.map((c, i) => (
+          <R as="li" key={c.name} delay={0.05 * (i % 3)} className={WORK.length % 3 === 1 && i === WORK.length - 1 ? "lg:col-start-2" : ""}>
+            <a
+              href={c.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block rounded-[1.4rem] border border-line bg-card p-2.5 shadow-lift transition-[translate,box-shadow] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[1.05rem] bg-paper-2">
+                <Image
+                  src={c.img}
+                  alt={`The ${c.name} website, built by Integrate`}
+                  fill
+                  sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw"
+                  className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
+                />
+              </div>
+              <div className="px-2.5 pb-2 pt-4">
+                <p className="text-[1.1rem] font-semibold tracking-[-0.025em] text-ink">{c.name}</p>
+                <p className="mt-0.5 text-[0.88rem] text-ink-3">
+                  {c.industry} · {c.built}
+                </p>
+                <p className="mt-2.5 font-mono text-[0.72rem] text-ink-3 transition-colors group-hover:text-ink">
+                  {c.host} <span aria-hidden="true">↗</span>
+                  <span className="sr-only">(opens in a new tab)</span>
+                </p>
+              </div>
+            </a>
+          </R>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function HowItWorks() {
   return (
     <section id="how" aria-labelledby="how-title" className={`${wrap} scroll-mt-16 py-16 lg:py-20`}>
@@ -363,6 +444,7 @@ function OpenPage() {
       <main id="main" className="overflow-x-clip">
         <Hero />
         <WhatYouGet />
+        <OurWork />
         <HowItWorks />
         <Apply />
         <WhoWeAre />
