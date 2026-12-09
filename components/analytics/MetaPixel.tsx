@@ -6,6 +6,10 @@
  * visitor who accepted before is restored from localStorage on load. If they
  * later choose "Reject", the pixel stops sending.
  *
+ * Never loads on /trades: that funnel is tracked with server events only
+ * (/api/meta-pageview and the Lead from the form), so it has no pixel and no
+ * cookie banner.
+ *
  * Sends a PageView on the first page after consent and on every client-side
  * navigation. Lead events are sent by the forms via metaTrack().
  *
@@ -56,7 +60,8 @@ export function MetaPixel() {
     if (!META_PIXEL_ID) return;
     sendServerPageView(window.location.pathname);
     const sync = () => {
-      if (consentChoice() === "granted") {
+      // /trades runs on server events only: no browser pixel there, ever.
+      if (consentChoice() === "granted" && !window.location.pathname.startsWith("/trades")) {
         loadMetaPixel(META_PIXEL_ID);
         window.fbq?.("consent", "grant");
         setEnabled(true);
@@ -71,7 +76,7 @@ export function MetaPixel() {
   }, []);
 
   useEffect(() => {
-    if (!enabled || lastTracked.current === pathname) return;
+    if (!enabled || lastTracked.current === pathname || pathname.startsWith("/trades")) return;
     lastTracked.current = pathname;
     if (serverPageView?.path === pathname) {
       window.fbq?.("track", "PageView", {}, { eventID: serverPageView.eventId });
