@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CONSENT_KEY, setConsent } from "@/lib/gtag";
 
@@ -12,6 +13,7 @@ import { CONSENT_KEY, setConsent } from "@/lib/gtag";
  * "cookie-consent-open" event.
  */
 export function CookieBanner() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export function CookieBanner() {
     return () => window.removeEventListener("cookie-consent-open", reopen);
   }, []);
 
-  if (!open) return null;
+  if (!open || pathname?.startsWith("/trades")) return null;
 
   const choose = (choice: "granted" | "denied") => {
     setConsent(choice);
