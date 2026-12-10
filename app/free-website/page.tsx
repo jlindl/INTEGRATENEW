@@ -87,8 +87,10 @@ const FAQS = [
   { q: "Do I need a website already?", a: "No. We can build you one from scratch or rebuild the one you have." },
   { q: "When will I hear back?", a: `We pick the ${TOTAL_BUILDS} businesses on ${PICKED} and get in touch with them then.` },
   { q: "When will my website be ready?", a: `Every site is built by ${BUILT_BY}.` },
-  // TODO(Jack): what happens to hosting if a business doesn't take the plan
-  // (hand over, or they host it themselves). Add the answer here once decided.
+  {
+    q: "What if I don't want the monthly plan?",
+    a: "That's fine. We'll send you your website files so you can host it wherever you like.",
+  },
 ];
 
 /* ---------------------------------------------------------------- Styles */
