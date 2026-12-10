@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * The /free-website application form (27 for 2027). One screen.
+ * The /free-website application form (27 for 2027), in four steps:
+ * business, design ideas, aftercare, then contact details last.
  *
  * Submits to /api/book-call, the same handler as /black-friday and /trades,
  * so the application lands in GoHighLevel tagged free-website-2027 with the
@@ -109,25 +110,41 @@ function RadioGroup({
   );
 }
 
-const TEXT_FIELDS: { key: "name" | "business" | "does" | "town" | "phone" | "email"; label: string; auto?: string; type?: string; mode?: "tel" | "email"; placeholder?: string; wide?: boolean }[] = [
-  { key: "name", label: "Your name", auto: "name" },
-  { key: "business", label: "Business name", auto: "organization" },
-  { key: "does", label: "What does your business do?", placeholder: "For example, a joinery firm", wide: true },
-  { key: "town", label: "Town or city", auto: "address-level2", placeholder: "For example, Wigan", wide: true },
-  { key: "phone", label: "Phone number", auto: "tel", type: "tel", mode: "tel" },
-  { key: "email", label: "Email", auto: "email", type: "email", mode: "email" },
+type TextKey = "name" | "business" | "does" | "town" | "phone" | "email";
+type ErrKey = TextKey | "website" | "plan";
+
+const TEXT_FIELDS: Record<TextKey, { label: string; auto?: string; type?: string; mode?: "tel" | "email"; placeholder?: string }> = {
+  business: { label: "Business name", auto: "organization" },
+  does: { label: "What does your business do?", placeholder: "For example, a joinery firm" },
+  town: { label: "Town or city", auto: "address-level2", placeholder: "For example, Wigan" },
+  name: { label: "Your name", auto: "name" },
+  phone: { label: "Phone number", auto: "tel", type: "tel", mode: "tel" },
+  email: { label: "Email", auto: "email", type: "email", mode: "email" },
+};
+
+/** The steps, in order. Contact details come last, once they're invested. */
+const STEPS: { title: string; sub: string; keys: ErrKey[] }[] = [
+  { title: "Your business", sub: "Tell us who you are and what you do.", keys: ["business", "does", "town", "website"] },
+  { title: "Help us design it", sub: "All optional, but it helps us get it right first time.", keys: [] },
+  { title: "Looking after it", sub: "Your answer doesn't affect your application.", keys: ["plan"] },
+  { title: "Your details", sub: "So we can tell you if you're picked.", keys: ["name", "phone", "email"] },
 ];
+const LAST = STEPS.length - 1;
 
 export function ApplyForm() {
   const [f, setF] = useState<Fields>({ name: "", business: "", does: "", town: "", phone: "", email: "", inspo: "", colours: "", socials: "", extra: "" });
   const [plan, setPlan] = useState<PlanAnswer>("");
   const [website, setWebsite] = useState<WebsiteAnswer>("");
+  const [step, setStep] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
 
   const honeypotRef = useRef<HTMLInputElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const stepHeadRef = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
   const utm = useRef<string[]>([]);
   const started = useRef(false);
 
@@ -141,6 +158,14 @@ export function ApplyForm() {
     if (status === "success") successRef.current?.focus();
   }, [status]);
 
+  // After Next or Back, bring the top of the form into view and move focus to the step heading.
+  useEffect(() => {
+    if (!moved.current) return;
+    const top = formRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    stepHeadRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
   const set = (key: keyof Fields, value: string) => setF((prev) => ({ ...prev, [key]: value }));
 
   const onStart = () => {
@@ -149,7 +174,7 @@ export function ApplyForm() {
     track("form_start", { form: "free_website_2027" });
   };
 
-  const errors = {
+  const errors: Record<ErrKey, string> = {
     name: !f.name.trim() ? "Please enter your name." : "",
     business: !f.business.trim() ? "Please enter your business name." : "",
     does: !f.does.trim() ? "Please tell us what your business does." : "",
@@ -159,20 +184,35 @@ export function ApplyForm() {
     website: !website ? "Please choose one." : "",
     plan: !plan ? "Please choose one." : "",
   };
-  const valid = Object.values(errors).every((e) => !e);
-  const err = (k: keyof typeof errors) => (showErrors && errors[k] ? errors[k] : "");
+  const err = (k: ErrKey) => (showErrors && errors[k] ? errors[k] : "");
+
+  /** Checks the current step. Shows errors and focuses the first one if it fails. */
+  function stepOk() {
+    const first = STEPS[step].keys.find((k) => errors[k]);
+    if (!first) return true;
+    setShowErrors(true);
+    const id = first === "website" || first === "plan" ? `fw-${first}-0` : `fw-${first}`;
+    document.getElementById(id)?.focus();
+    return false;
+  }
+
+  function go(to: number) {
+    moved.current = true;
+    setShowErrors(false);
+    setStep(to);
+  }
+
+  function next() {
+    if (!stepOk()) return;
+    track("form_step", { form: "free_website_2027", step: step + 2 });
+    go(step + 1);
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
-    if (!valid) {
-      setShowErrors(true);
-      const first = TEXT_FIELDS.map((t) => t.key).find((k) => errors[k]);
-      if (first) document.getElementById(`fw-${first}`)?.focus();
-      else if (errors.website) document.getElementById("fw-website-0")?.focus();
-      else document.getElementById("fw-plan-0")?.focus();
-      return;
-    }
+    if (step < LAST) return next();
+    if (!stepOk()) return;
     setShowErrors(false);
     setStatus("submitting");
     setError(null);
@@ -250,10 +290,39 @@ export function ApplyForm() {
     );
   }
 
-  const borderFor = (k: keyof typeof errors) => (err(k) ? "border-[#b4533a]" : "border-line");
+  const borderFor = (k: ErrKey) => (err(k) ? "border-[#b4533a]" : "border-line");
+
+  const textField = (k: TextKey, last = false) => {
+    const t = TEXT_FIELDS[k];
+    return (
+      <div key={k}>
+        <label htmlFor={`fw-${k}`} className={label}>
+          {t.label}
+        </label>
+        <input
+          id={`fw-${k}`}
+          type={t.type ?? "text"}
+          inputMode={t.mode}
+          className={`${field} ${borderFor(k)}`}
+          autoComplete={t.auto}
+          placeholder={t.placeholder}
+          enterKeyHint={last ? (step === LAST ? "send" : "next") : "next"}
+          value={f[k]}
+          onChange={(e) => set(k, e.target.value)}
+          aria-invalid={!!err(k)}
+          aria-describedby={err(k) ? `fw-${k}-err` : undefined}
+        />
+        {err(k) && <FieldError id={`fw-${k}-err`}>{err(k)}</FieldError>}
+      </div>
+    );
+  };
+
+  const s = STEPS[step];
+  const btn =
+    "group inline-flex min-h-[3.4rem] flex-1 items-center justify-center gap-2.5 rounded-full bg-carbon px-7 py-4 text-base font-medium text-ivory shadow-[0_10px_30px_-12px_rgba(10,10,12,0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#1c1c21] disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
   return (
-    <form onSubmit={handleSubmit} noValidate onFocus={onStart} className="rounded-[1.4rem] border border-line bg-card p-5 shadow-float sm:p-7">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate onFocus={onStart} className="scroll-mt-24 rounded-[1.4rem] border border-line bg-card p-5 shadow-float sm:p-7">
       {/* Honeypot: hidden from people, filled in by bots. */}
       <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
         <label>
@@ -262,70 +331,84 @@ export function ApplyForm() {
         </label>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {TEXT_FIELDS.map((t) => (
-          <div key={t.key} className={t.wide ? "sm:col-span-2" : undefined}>
-            <label htmlFor={`fw-${t.key}`} className={label}>
-              {t.label}
-            </label>
-            <input
-              id={`fw-${t.key}`}
-              type={t.type ?? "text"}
-              inputMode={t.mode}
-              className={`${field} ${borderFor(t.key)}`}
-              autoComplete={t.auto}
-              placeholder={t.placeholder}
-              enterKeyHint="next"
-              value={f[t.key]}
-              onChange={(e) => set(t.key, e.target.value)}
-              aria-invalid={!!err(t.key)}
-              aria-describedby={err(t.key) ? `fw-${t.key}-err` : undefined}
-            />
-            {err(t.key) && <FieldError id={`fw-${t.key}-err`}>{err(t.key)}</FieldError>}
-          </div>
+      {/* Progress */}
+      <div className="text-[0.8rem] font-medium text-ink-3">
+        <span>
+          Step {step + 1} of {STEPS.length}
+        </span>
+      </div>
+      <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden="true">
+        {STEPS.map((_, i) => (
+          <span key={i} className={`h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-carbon" : "bg-line"}`} />
         ))}
       </div>
 
-      <RadioGroup
-        name="website"
-        legend="Do you have a website right now?"
-        options={WEBSITE_OPTIONS}
-        value={website}
-        onChange={(v) => setWebsite(v as WebsiteAnswer)}
-        error={err("website")}
-      />
-
-      <p className="mt-7 border-t border-line pt-5 text-[0.95rem] font-semibold text-ink">
-        Help us design it <span className="font-normal text-ink-3">(all optional)</span>
-      </p>
-      <div className="mt-3 grid gap-4">
-        {BRIEF_FIELDS.map((b) => (
-          <div key={b.key}>
-            <label htmlFor={`fw-${b.key}`} className={label}>
-              {b.label}
-            </label>
-            <input id={`fw-${b.key}`} type="text" className={`${field} border-line`} placeholder={b.placeholder} value={f[b.key]} onChange={(e) => set(b.key, e.target.value)} />
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-7 border-t border-line pt-5">
-        <RadioGroup
-          name="plan"
-          legend={`Would you like us to host and manage your website for £${PLAN_MONTHLY} a month?`}
-          hint="Covers hosting, maintenance and unlimited changes. No minimum term, and it doesn't affect your application."
-          options={PLAN_OPTIONS}
-          value={plan}
-          onChange={(v) => setPlan(v as PlanAnswer)}
-          error={err("plan")}
-        />
-      </div>
+      <h3 ref={stepHeadRef} tabIndex={-1} style={NO_OUTLINE} className="mt-5 text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+        {s.title}
+      </h3>
+      <p className="mt-1 text-[0.92rem] leading-relaxed text-ink-3">{s.sub}</p>
 
       <div className="mt-5">
-        <label htmlFor="fw-extra" className={label}>
-          Anything else we should know? <span className="font-normal text-ink-3">(optional)</span>
-        </label>
-        <textarea id="fw-extra" rows={3} className={`${field} border-line resize-y`} value={f.extra} onChange={(e) => set("extra", e.target.value)} />
+        {step === 0 ? (
+          <>
+            <div className="grid gap-4">
+              {textField("business")}
+              {textField("does")}
+              {textField("town", true)}
+            </div>
+            <RadioGroup
+              name="website"
+              legend="Do you have a website right now?"
+              options={WEBSITE_OPTIONS}
+              value={website}
+              onChange={(v) => setWebsite(v as WebsiteAnswer)}
+              error={err("website")}
+            />
+          </>
+        ) : null}
+
+        {step === 1 ? (
+          <div className="grid gap-4">
+            {BRIEF_FIELDS.map((b) => (
+              <div key={b.key}>
+                <label htmlFor={`fw-${b.key}`} className={label}>
+                  {b.label}
+                </label>
+                <input id={`fw-${b.key}`} type="text" enterKeyHint="next" className={`${field} border-line`} placeholder={b.placeholder} value={f[b.key]} onChange={(e) => set(b.key, e.target.value)} />
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {step === 2 ? (
+          <>
+            <div className="-mt-2">
+              <RadioGroup
+                name="plan"
+                legend={`Would you like us to host and manage your website for £${PLAN_MONTHLY} a month?`}
+                hint="Covers hosting, maintenance and unlimited changes. No minimum term."
+                options={PLAN_OPTIONS}
+                value={plan}
+                onChange={(v) => setPlan(v as PlanAnswer)}
+                error={err("plan")}
+              />
+            </div>
+            <div className="mt-5">
+              <label htmlFor="fw-extra" className={label}>
+                Anything else we should know? <span className="font-normal text-ink-3">(optional)</span>
+              </label>
+              <textarea id="fw-extra" rows={3} className={`${field} border-line resize-y`} value={f.extra} onChange={(e) => set("extra", e.target.value)} />
+            </div>
+          </>
+        ) : null}
+
+        {step === 3 ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">{textField("name")}</div>
+            {textField("phone")}
+            {textField("email", true)}
+          </div>
+        ) : null}
       </div>
 
       {status === "error" && error ? (
@@ -334,24 +417,36 @@ export function ApplyForm() {
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={status === "submitting"}
-        className="group mt-6 inline-flex min-h-[3.4rem] w-full items-center justify-center gap-2.5 rounded-full bg-carbon px-7 py-4 text-base font-medium text-ivory shadow-[0_10px_30px_-12px_rgba(10,10,12,0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#1c1c21] disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-      >
-        {status === "submitting" ? "Sending…" : "Apply for a free website"}
-        {status !== "submitting" && (
-          <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-            →
-          </span>
-        )}
-      </button>
-      <p className="mt-3 text-[0.8rem] leading-relaxed text-ink-3">
-        Open to businesses in {AREAS_TEXT}. We use your details to assess your application and contact you about it.{" "}
-        <a href="/legal/privacy" className="underline underline-offset-2 hover:text-ink">
-          Privacy Policy
-        </a>
-      </p>
+      <div className="mt-6 flex gap-3">
+        {step > 0 ? (
+          <button
+            type="button"
+            onClick={() => go(step - 1)}
+            className="inline-flex min-h-[3.4rem] items-center justify-center rounded-full border border-line bg-white px-6 text-base font-medium text-ink transition-colors duration-200 hover:border-ink/40"
+          >
+            Back
+          </button>
+        ) : null}
+        <button type="submit" disabled={status === "submitting"} className={btn}>
+          {step < LAST ? (step === 1 && !f.inspo.trim() && !f.colours.trim() && !f.socials.trim() ? "Skip" : "Next") : status === "submitting" ? "Sending…" : "Apply now"}
+          {status !== "submitting" && (
+            <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
+          )}
+        </button>
+      </div>
+
+      {step === LAST ? (
+        <p className="mt-3 text-[0.8rem] leading-relaxed text-ink-3">
+          Open to businesses in {AREAS_TEXT}. We use your details to assess your application and contact you about it.{" "}
+          <a href="/legal/privacy" className="underline underline-offset-2 hover:text-ink">
+            Privacy Policy
+          </a>
+        </p>
+      ) : (
+        <p className="mt-3 text-[0.8rem] leading-relaxed text-ink-3">Open to businesses in {AREAS_TEXT}.</p>
+      )}
     </form>
   );
 }
