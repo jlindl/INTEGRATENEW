@@ -10,8 +10,10 @@ import { Reveal } from "@/components/ui/Reveal";
 import { LEGAL_DOCS } from "@/lib/legalData";
 
 /**
- * /trades: the landing page for the Integrate Meta ads aimed at kitchen and
- * bathroom fitting companies (The 90 Day Quote Engine, from January 2027).
+ * /trades: the landing page for the Integrate Meta ads aimed at builders and
+ * renovation companies (The 90 Day Quote Engine, from January 2027). The ICP
+ * moved from kitchen and bathroom fitters to builders and renovation firms on
+ * 10 Dec 2026.
  *
  * Built to convert paid traffic: no nav. The only links out are the logo
  * below the fold and the footer (main site and legal pages), so nothing
@@ -39,7 +41,7 @@ const inPublic = (file: string) => fs.existsSync(path.join(process.cwd(), "publi
 export const metadata: Metadata = {
   title: "Booked visits from homeowners with a real budget | Integrate",
   description:
-    "For kitchen and bathroom fitters: local Facebook and Instagram ads, an AI agent that answers enquiries on WhatsApp in seconds, and qualified homeowners booked into your diary.",
+    "For builders and renovation companies: local Facebook and Instagram ads, an AI agent that answers enquiries on WhatsApp in seconds, and qualified homeowners booked into your diary.",
   alternates: { canonical: "/trades" },
   robots: { index: false, follow: true },
 };
@@ -91,7 +93,7 @@ const COMPARE = [
 ];
 
 const FIT = [
-  "You fit kitchens, bathrooms or both, and sell direct to homeowners.",
+  "You run a building or renovation company and work direct for homeowners.",
   "You turn over £20k or more a month, and the jobs you want more of are worth £5k or more.",
   "You've got a team with room for more work. It isn't for sole traders.",
   "Nobody else in your area has the spot yet. We only take one firm per area.",
@@ -99,7 +101,7 @@ const FIT = [
 
 const FAQS = [
   { q: "Are the leads shared with other firms?", a: "No. They come from ads run for your business, so every enquiry is yours. We also only take one firm per area, so we're never running ads for the firm down the road." },
-  { q: "Who is it for?", a: "Kitchen and bathroom firms turning over £20k or more a month, with a team. If you're a sole trader, it isn't for you." },
+  { q: "Who is it for?", a: "Builders and renovation companies turning over £20k or more a month, with a team. If you're a sole trader, it isn't for you." },
   { q: "Do I need a website for this to work?", a: "No. Your ads send homeowners to an instant form inside Facebook or Instagram. A good website helps people who look you up afterwards, but it isn't needed to start." },
   { q: "Do you guarantee jobs?", a: "No. We promise booked quotes, because closing the job is down to you. 20 in your first 90 days, or we keep working for free until you have them." },
   { q: "Will the AI agent pretend to be me?", a: "It replies in your business's name and tone, asks the qualifying questions you agree on, and hands over to you for anything it shouldn't answer." },
@@ -159,7 +161,7 @@ export default function TradesPage() {
             <LogoMark className="h-7 w-7" />
             <span className="font-display-tuned text-lg font-medium text-ink">Integrate</span>
           </a>
-          <p className={`${eyebrow} mt-8`}>For kitchen and bathroom fitters</p>
+          <p className={`${eyebrow} mt-8`}>For builders and renovation companies</p>
           <h1 id="hero-title" className="font-display-tuned mt-4 text-[clamp(2.4rem,8vw,4.4rem)] font-medium leading-[1.02] tracking-[-0.01em] text-ink">
             Booked visits from homeowners <br />
             <span className={italic}>with a real budget.</span>
@@ -201,7 +203,7 @@ export default function TradesPage() {
               Where the work <span className={italic}>comes from now.</span>
             </h2>
             <p className="mt-5 max-w-[44ch] leading-relaxed text-ink-2">
-              Most fitters don&apos;t need more clicks. They need more of the right enquiries,
+              Most builders don&apos;t need more clicks. They need more of the right enquiries,
               answered quickly, from people in the area they actually cover.
             </p>
           </Reveal>
@@ -268,7 +270,7 @@ export default function TradesPage() {
         <Reveal className="max-w-2xl">
           <p className={eyebrow}>Results</p>
           <h2 id="proof" className={h2}>
-            Already working <span className={italic}>for fitters.</span>
+            Already <span className={italic}>working.</span>
           </h2>
         </Reveal>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

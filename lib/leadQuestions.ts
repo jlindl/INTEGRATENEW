@@ -8,7 +8,7 @@
  * 5,000), and the team answer starts with yes or "not yet".
  *
  * The questions and the good fit rule come from the Integrate 6 pillars board
- * (Pillar 1, frame 5): kitchen and bathroom fitters, jobs £5k+, turnover £20k+
+ * (Pillar 1, frame 5), updated 10 Dec 2026 to builders and renovation companies: jobs £5k+, turnover £20k+
  * a month, a team with room to grow, not subcontract only. "Other" trades get
  * a call rather than the calendar.
  */
@@ -17,7 +17,7 @@ export const QUESTIONS = [
     field: "What do you do",
     key: "what_you_do",
     label: "What do you do?",
-    options: ["Kitchen fitting", "Bathroom fitting", "Both", "Showroom that fits", "Subcontract only", "Other"],
+    options: ["Renovations", "Extensions and lofts", "General building", "Kitchens and bathrooms", "Subcontract only", "Other"],
   },
   {
     field: "Average job value",
