@@ -25,6 +25,8 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  *
  * Copy is drawn from the lead generation hub (lib/serviceHubs.ts) and the VSL.
  * Don't add numbers or testimonials here unless they are real and approved.
+ * Proof lives in PROOF below. Slots still marked as placeholders show as dashed
+ * boxes on preview deployments and are left out on the live site until filled.
  *
  * The video is public/Integrate_VSL.mp4 (16:9), with a poster frame at
  * public/Integrate_VSL-poster.jpg. The page checks for them at build time.
@@ -42,11 +44,26 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
+const isProduction = process.env.VERCEL_ENV === "production";
+
 const PROMISES = [
   "Leads from your own ads, never shared",
+  "One firm per area, so we never run ads for your competition",
   "A WhatsApp reply in seconds, day or night",
-  "Only the postcodes you cover",
   "Nothing spent until we agree a plan",
+];
+
+/**
+ * Proof. `result` is the headline number, `detail` the line under it.
+ * Entries with placeholder: true are slots waiting for a real, approved
+ * testimonial (quote, name, firm, area, photo or video). They show on
+ * preview deployments only.
+ */
+type Proof = { firm: string; result: string; detail: string; placeholder?: boolean };
+const PROOF: Proof[] = [
+  { firm: "Opulux Joinery", result: "£75k", detail: "of kitchen fitting work won in 90 days with this system." },
+  { firm: "[PLACEHOLDER] Client testimonial 1", result: "[PLACEHOLDER]", detail: "Quote, name, firm and area, or a short video clip (for example the Matt interview).", placeholder: true },
+  { firm: "[PLACEHOLDER] Client testimonial 2", result: "[PLACEHOLDER]", detail: "Quote, name, firm and area, or a short video clip.", placeholder: true },
 ];
 
 const SOURCES = [
@@ -75,12 +92,14 @@ const COMPARE = [
 
 const FIT = [
   "You fit kitchens, bathrooms or both, and sell direct to homeowners.",
-  "The jobs you want more of are worth £5k or more.",
-  "You've got a team with room for more work, not just you on your own.",
+  "You turn over £20k or more a month, and the jobs you want more of are worth £5k or more.",
+  "You've got a team with room for more work. It isn't for sole traders.",
+  "Nobody else in your area has the spot yet. We only take one firm per area.",
 ];
 
 const FAQS = [
-  { q: "Are the leads shared with other firms?", a: "No. They come from ads run for your business, so every enquiry is yours." },
+  { q: "Are the leads shared with other firms?", a: "No. They come from ads run for your business, so every enquiry is yours. We also only take one firm per area, so we're never running ads for the firm down the road." },
+  { q: "Who is it for?", a: "Kitchen and bathroom firms turning over £20k or more a month, with a team. If you're a sole trader, it isn't for you." },
   { q: "Do I need a website for this to work?", a: "No. Your ads send homeowners to an instant form inside Facebook or Instagram. A good website helps people who look you up afterwards, but it isn't needed to start." },
   { q: "Do you guarantee jobs?", a: "No. We promise booked quotes, because closing the job is down to you. 20 in your first 90 days, or we keep working for free until you have them." },
   { q: "Will the AI agent pretend to be me?", a: "It replies in your business's name and tone, asks the qualifying questions you agree on, and hands over to you for anything it shouldn't answer." },
@@ -241,6 +260,29 @@ export default function TradesPage() {
           <div className="relative mx-auto max-w-5xl">
             <WhatsAppDemo />
           </div>
+        </div>
+      </section>
+
+      {/* Proof */}
+      <section aria-labelledby="proof" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+        <Reveal className="max-w-2xl">
+          <p className={eyebrow}>Results</p>
+          <h2 id="proof" className={h2}>
+            Already working <span className={italic}>for fitters.</span>
+          </h2>
+        </Reveal>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PROOF.filter((p) => !(p.placeholder && isProduction)).map((p, i) => (
+            <Reveal
+              key={p.firm}
+              delay={0.06 * i}
+              className={`rounded-2xl p-6 sm:p-7 ${p.placeholder ? "border-2 border-dashed border-line-2 bg-transparent" : "border border-line bg-card"}`}
+            >
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-ink-3">{p.firm}</p>
+              <p className="font-display-tuned mt-4 text-[clamp(2.2rem,6vw,3rem)] font-medium leading-none text-ink">{p.result}</p>
+              <p className="mt-3 leading-relaxed text-ink-2">{p.detail}</p>
+            </Reveal>
+          ))}
         </div>
       </section>
 
