@@ -16,7 +16,7 @@ import { LEGAL_DOCS } from "@/lib/legalData";
  * Built to convert paid traffic: no nav. The only links out are the logo
  * below the fold and the footer (main site and legal pages), so nothing
  * competes with the form on the first screen. The first screen is only the VSL and the page's own contact form
- * (TradesLeadForm, which then asks five tap questions to qualify the lead), side
+ * (TradesLeadForm, one question at a time, each saved to GoHighLevel as they go), side
  * by side on desktop and stacked on phones. Nothing else
  * sits above the fold. Everything below answers the questions people have
  * before they hand over a number, with calls to action back to the form. Good
@@ -337,7 +337,7 @@ export default function TradesPage() {
               More of the right jobs, <span className="whitespace-nowrap italic text-[#a5a8f6]">booked in for you.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-[44ch] leading-relaxed text-mist">
-              Your details and five quick taps. We&apos;ll take it from there.
+              A few quick questions, one at a time. We&apos;ll take it from there.
             </p>
             <a
               href="#get-started"
