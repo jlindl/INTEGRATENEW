@@ -2,12 +2,17 @@
 
 /**
  * The /free-website application form (27 for 2027), in four steps:
- * business, design ideas, aftercare, then contact details last.
+ * contact details, business, design ideas, then aftercare.
  *
- * Submits to /api/book-call, the same handler as /black-friday and /trades,
- * so the application lands in GoHighLevel tagged free-website-2027 with the
- * source "27 for 2027 page". Everything the applicant told us, plus any UTM
- * tags, goes in the message, which GHL saves as a note on the contact.
+ * Step 1 saves the lead straight away: name, phone and email go to
+ * /api/book-call (tagged free-website-2027) and the Lead event fires, so we
+ * keep the lead even if they stop there. The final step adds the rest to the
+ * same contact through /api/free-website-answers, which tags it
+ * free-website-2027-applied. If GHL is on the webhook route (no token comes
+ * back), the final step sends the whole application to /api/book-call again.
+ *
+ * Source is "27 for 2027 page". Everything the applicant told us, plus any
+ * UTM tags, goes on the contact as a note.
  *
  * Meta: the browser Lead event fires on success only if the visitor accepted
  * cookies, and the server sends its matching copy under the same rule.
@@ -17,7 +22,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
 import { isUkPhone, toE164 } from "@/lib/blackFriday";
-import { AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, PICKED, PLAN_MONTHLY, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
+import { APPLIED_TAG, AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, PICKED, PLAN_MONTHLY, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
 
 const WEBSITE_OPTIONS = ["Yes", "No"] as const;
 type WebsiteAnswer = (typeof WEBSITE_OPTIONS)[number] | "";
@@ -122,12 +127,12 @@ const TEXT_FIELDS: Record<TextKey, { label: string; auto?: string; type?: string
   email: { label: "Email", auto: "email", type: "email", mode: "email" },
 };
 
-/** The steps, in order. Contact details come last, once they're invested. */
+/** The steps, in order. Contact details first: that's the lead, saved as soon as step 1 is done. */
 const STEPS: { title: string; sub: string; keys: ErrKey[] }[] = [
-  { title: "Your business", sub: "Tell us who you are and what you do.", keys: ["business", "does", "town", "website"] },
+  { title: "Your details", sub: "So we can tell you if you're picked.", keys: ["name", "phone", "email"] },
+  { title: "Your business", sub: "Tell us what you do.", keys: ["business", "does", "town", "website"] },
   { title: "Help us design it", sub: "All optional, but it helps us get it right first time.", keys: [] },
   { title: "Looking after it", sub: "Your answer doesn't affect your application.", keys: ["plan"] },
-  { title: "Your details", sub: "So we can tell you if you're picked.", keys: ["name", "phone", "email"] },
 ];
 const LAST = STEPS.length - 1;
 
@@ -146,6 +151,9 @@ export function ApplyForm() {
   const stepHeadRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const utm = useRef<string[]>([]);
+  /** Signed handle for the saved contact, and the details it was saved with. */
+  const answersToken = useRef<string | undefined>(undefined);
+  const savedAs = useRef("");
   const started = useRef(false);
 
   useEffect(() => {
@@ -199,30 +207,19 @@ export function ApplyForm() {
   function go(to: number) {
     moved.current = true;
     setShowErrors(false);
+    setError(null);
+    setStatus((st) => (st === "error" ? "idle" : st));
     setStep(to);
   }
 
-  function next() {
-    if (!stepOk()) return;
-    track("form_step", { form: "free_website_2027", step: step + 2 });
-    go(step + 1);
-  }
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (status === "submitting") return;
-    if (step < LAST) return next();
-    if (!stepOk()) return;
-    setShowErrors(false);
-    setStatus("submitting");
-    setError(null);
-
+  const contact = () => {
     const name = f.name.trim().replace(/\s+/g, " ");
     const [firstName, ...rest] = name.split(" ");
-    const lastName = rest.join(" ") || undefined;
-    const phone = toE164(f.phone);
-    const email = f.email.trim();
-    const message = [
+    return { name, firstName, lastName: rest.join(" ") || undefined, phone: toE164(f.phone), email: f.email.trim() };
+  };
+
+  const fullMessage = () =>
+    [
       `27 for 2027: application for a free website build`,
       `Business: ${f.business.trim()}`,
       `What the business does: ${f.does.trim()}`,
@@ -238,19 +235,79 @@ export function ApplyForm() {
       .filter(Boolean)
       .join("\n");
 
-    const metaEventId = newMetaEventId();
+  async function post(url: string, body: unknown) {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
+    return json as { ok: true; answersToken?: string };
+  }
 
+  /** Step 1: save the lead in GHL now, so we keep it even if they stop here. */
+  async function saveLead() {
+    const c = contact();
+    const key = `${c.name}|${c.phone}|${c.email}`;
+    if (savedAs.current === key) return true;
+    const firstSave = !savedAs.current;
+    const metaEventId = newMetaEventId();
+    setStatus("submitting");
+    setError(null);
     try {
-      const res = await fetch("/api/book-call", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          meta: metaServerContext(metaEventId),
-          name,
-          firstName,
-          lastName,
-          email,
-          phone,
+      const json = await post("/api/book-call", {
+        meta: firstSave ? metaServerContext(metaEventId) : undefined,
+        ...c,
+        primaryFocus: "27 for 2027: free website build",
+        message: [
+          "27 for 2027: started an application for a free website build. Contact details only so far; the rest follows as another note if they finish.",
+          utm.current.length ? `Ad: ${utm.current.join(", ")}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        source: LEAD_SOURCE,
+        tags: [LEAD_TAG],
+        company_website: honeypotRef.current?.value ?? "",
+      });
+      answersToken.current = json.answersToken;
+      savedAs.current = key;
+      if (firstSave) {
+        track("generate_lead", { form: "free_website_2027", source: LEAD_SOURCE });
+        metaSetUserData({ email: c.email, phone: c.phone, firstName: c.firstName, lastName: c.lastName });
+        metaTrack("Lead", { content_name: "27 for 2027" }, metaEventId);
+      }
+      setStatus("idle");
+      return true;
+    } catch (e) {
+      setStatus("error");
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      return false;
+    }
+  }
+
+  async function next() {
+    if (!stepOk()) return;
+    if (step === 0 && !(await saveLead())) return;
+    track("form_step", { form: "free_website_2027", step: step + 2 });
+    go(step + 1);
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    if (step < LAST) return next();
+    if (!stepOk()) return;
+    setShowErrors(false);
+    setStatus("submitting");
+    setError(null);
+
+    const message = fullMessage();
+    const c = contact();
+    try {
+      if (answersToken.current) {
+        await post("/api/free-website-answers", { answersToken: answersToken.current, message });
+      } else {
+        // Webhook route: no token, so send the whole application again. The
+        // Lead event already fired at step 1, so no Meta data this time.
+        await post("/api/book-call", {
+          ...c,
           company: f.business.trim(),
           businessName: f.business.trim(),
           industry: f.does.trim(),
@@ -258,15 +315,11 @@ export function ApplyForm() {
           primaryFocus: "27 for 2027: free website build",
           message,
           source: LEAD_SOURCE,
-          tags: [LEAD_TAG],
+          tags: [LEAD_TAG, APPLIED_TAG],
           company_website: honeypotRef.current?.value ?? "",
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.ok) throw new Error(json.error || "Something went wrong. Please try again.");
-      track("generate_lead", { form: "free_website_2027", source: LEAD_SOURCE, has_website: website, wants_plan: plan });
-      metaSetUserData({ email, phone, firstName, lastName });
-      metaTrack("Lead", { content_name: "27 for 2027", content_category: f.does.trim() }, metaEventId);
+        });
+      }
+      track("application_complete", { form: "free_website_2027", has_website: website, wants_plan: plan });
       setStatus("success");
     } catch (e) {
       setStatus("error");
@@ -292,7 +345,7 @@ export function ApplyForm() {
 
   const borderFor = (k: ErrKey) => (err(k) ? "border-[#b4533a]" : "border-line");
 
-  const textField = (k: TextKey, last = false) => {
+  const textField = (k: TextKey) => {
     const t = TEXT_FIELDS[k];
     return (
       <div key={k}>
@@ -306,7 +359,7 @@ export function ApplyForm() {
           className={`${field} ${borderFor(k)}`}
           autoComplete={t.auto}
           placeholder={t.placeholder}
-          enterKeyHint={last ? (step === LAST ? "send" : "next") : "next"}
+          enterKeyHint="next"
           value={f[k]}
           onChange={(e) => set(k, e.target.value)}
           aria-invalid={!!err(k)}
@@ -350,11 +403,18 @@ export function ApplyForm() {
 
       <div className="mt-5">
         {step === 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">{textField("name")}</div>
+            {textField("phone")}
+            {textField("email")}
+          </div>
+        ) : null}
+        {step === 1 ? (
           <>
             <div className="grid gap-4">
               {textField("business")}
               {textField("does")}
-              {textField("town", true)}
+              {textField("town")}
             </div>
             <RadioGroup
               name="website"
@@ -367,7 +427,7 @@ export function ApplyForm() {
           </>
         ) : null}
 
-        {step === 1 ? (
+        {step === 2 ? (
           <div className="grid gap-4">
             {BRIEF_FIELDS.map((b) => (
               <div key={b.key}>
@@ -380,7 +440,7 @@ export function ApplyForm() {
           </div>
         ) : null}
 
-        {step === 2 ? (
+        {step === 3 ? (
           <>
             <div className="-mt-2">
               <RadioGroup
@@ -402,13 +462,6 @@ export function ApplyForm() {
           </>
         ) : null}
 
-        {step === 3 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">{textField("name")}</div>
-            {textField("phone")}
-            {textField("email", true)}
-          </div>
-        ) : null}
       </div>
 
       {status === "error" && error ? (
@@ -428,7 +481,7 @@ export function ApplyForm() {
           </button>
         ) : null}
         <button type="submit" disabled={status === "submitting"} className={btn}>
-          {step < LAST ? (step === 1 && !f.inspo.trim() && !f.colours.trim() && !f.socials.trim() ? "Skip" : "Next") : status === "submitting" ? "Sending…" : "Apply now"}
+          {status === "submitting" ? (step === LAST ? "Sending…" : "Saving…") : step < LAST ? (step === 2 && !f.inspo.trim() && !f.colours.trim() && !f.socials.trim() ? "Skip" : "Next") : "Send application"}
           {status !== "submitting" && (
             <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
               →
@@ -437,7 +490,7 @@ export function ApplyForm() {
         </button>
       </div>
 
-      {step === LAST ? (
+      {step === 0 ? (
         <p className="mt-3 text-[0.8rem] leading-relaxed text-ink-3">
           Open to businesses in {AREAS_TEXT}. We use your details to assess your application and contact you about it.{" "}
           <a href="/legal/privacy" className="underline underline-offset-2 hover:text-ink">
