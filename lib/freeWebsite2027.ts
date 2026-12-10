@@ -33,6 +33,8 @@ export const BUILT_BY = "the end of February";
 /** GoHighLevel tag and source for applications. */
 export const LEAD_TAG = "free-website-2027";
 export const LEAD_SOURCE = "27 for 2027 page";
+/** Added once the applicant finishes every step, not just their contact details. */
+export const APPLIED_TAG = "free-website-2027-applied";
 
 export const PAGE_PATH = "/free-website";
 
