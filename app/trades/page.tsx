@@ -62,8 +62,8 @@ const PROMISES = [
 type Proof = { firm: string; result: string; detail: string; placeholder?: boolean };
 const PROOF: Proof[] = [
   { firm: "Opulux Joinery", result: "£75k", detail: "of kitchen fitting work won in 90 days with this system." },
-  { firm: "[PLACEHOLDER] Client testimonial 1", result: "[PLACEHOLDER]", detail: "Quote, name, firm and area, or a short video clip (for example the Matt interview).", placeholder: true },
-  { firm: "[PLACEHOLDER] Client testimonial 2", result: "[PLACEHOLDER]", detail: "Quote, name, firm and area, or a short video clip.", placeholder: true },
+  { firm: "[PLACEHOLDER] Client testimonial 1", result: "Result", detail: "Quote, name, firm and area, or a short video clip (for example the Matt interview).", placeholder: true },
+  { firm: "[PLACEHOLDER] Client testimonial 2", result: "Result", detail: "Quote, name, firm and area, or a short video clip.", placeholder: true },
 ];
 
 const SOURCES = [
