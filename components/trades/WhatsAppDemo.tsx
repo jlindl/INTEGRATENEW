@@ -7,9 +7,9 @@
 import { Reveal } from "@/components/ui/Reveal";
 
 const CHAT: { from: "lead" | "agent"; text: string; meta?: string }[] = [
-  { from: "lead", text: "Hi, can I get a quote for a rear extension?" },
+  { from: "lead", text: "Hi, can I get a quote for a new kitchen?" },
   { from: "agent", text: "Of course! Roughly what budget are you working to, and what's your postcode?", meta: "Replied in 3s" },
-  { from: "lead", text: "About £45k to £50k, PR7" },
+  { from: "lead", text: "About £20k to £25k, PR7" },
   { from: "agent", text: "Perfect, we cover PR7. When are you hoping to start?", meta: "Replied in 3s" },
   { from: "lead", text: "Ideally next spring" },
   { from: "agent", text: "Great. I can book a free site visit for Saturday at 10am or Tuesday at 4pm. Which suits you?" },
@@ -17,8 +17,8 @@ const CHAT: { from: "lead" | "agent"; text: string; meta?: string }[] = [
 ];
 
 const CHECKS = [
-  { k: "Job type", v: "Single storey rear extension" },
-  { k: "Budget", v: "£45k to £50k" },
+  { k: "Job type", v: "Full kitchen refit" },
+  { k: "Budget", v: "£20k to £25k" },
   { k: "Location", v: "PR7, in your area" },
   { k: "Timing", v: "Next spring" },
 ];
