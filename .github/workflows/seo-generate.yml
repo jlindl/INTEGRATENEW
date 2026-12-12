@@ -1,7 +1,7 @@
 name: SEO generate
 
-# Writes three blog posts a week, all national service articles (Monday,
-# Wednesday, Friday). Town-by-town location posts stopped on 14 Nov 2026:
+# Writes one blog post a week, a national service article (Wednesday; cut from
+# three a week on 7 Dec 2026). Town-by-town location posts stopped on 14 Nov 2026:
 # Integrate targets the whole UK, not single areas (run --only location by
 # hand if ever needed). Quality over volume: Google ignores large
 # batches of similar pages, so every post must earn its place. Articles only:
@@ -21,9 +21,9 @@ name: SEO generate
 
 on:
   schedule:
-    - cron: "0 5 * * 1" # Monday: service article
-    - cron: "0 5 * * 3" # Wednesday: service article
-    - cron: "0 5 * * 5" # Friday: service article
+    # One post a week (Wednesday). The pace was cut on 7 Dec 2026: publishing faster than Google
+    # indexes spreads a site thin. Raise it only when most recent posts are getting impressions.
+    - cron: "0 5 * * 3"
   workflow_dispatch:
     inputs:
       only:
@@ -46,6 +46,9 @@ env:
 
 jobs:
   generate:
+    # Set the repository variable SEO_ENGINE to "paused" to stop scheduled runs (the weekly SEO
+    # check does this when Google is not keeping up with recent posts). Manual runs still work.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.SEO_ENGINE != 'paused' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
