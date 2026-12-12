@@ -20,7 +20,7 @@ export const COMPANY = {
   phoneDisplay: "07765 977085",
   site: "integrate-tech.co.uk",
   companyNumber: "17340859",
-  registeredOffice: "6 Aycliffe Drive, Chorley PR7 7GD",
+  registeredOffice: "98 Standishgate, Wigan WN1 1XA",
   /* Still to confirm before launch. */
   icoNumber: "[ICO registration number]",
 } as const;
