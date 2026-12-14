@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
         { source: "/about", destination: "/", permanent: true },
         { source: "/insights", destination: "/blog", permanent: true },
         { source: "/insights/:path*", destination: "/blog", permanent: true },
+        // The old integration library (and its /resources section) no longer exists; Search
+        // Console still reports the page as not found (Dec 2026).
+        { source: "/resources", destination: "/services", permanent: true },
+        { source: "/resources/:path*", destination: "/services", permanent: true },
         // Prices are no longer published; the old pricing page goes to the portal.
         { source: "/web-design/pricing", destination: "/web-design", permanent: true },
         // "Websites for <trade>" posts merged into the /web-design/<trade> pages
