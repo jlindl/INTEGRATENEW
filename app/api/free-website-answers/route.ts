@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyContactToken } from "@/lib/leadAnswers";
-import { APPLIED_TAG, LEAD_SOURCE } from "@/lib/freeWebsite2027";
+import { APPLIED_TAG, LEAD_SOURCE, MARKETING_TAG } from "@/lib/freeWebsite2027";
 
 /**
  * POST /api/free-website-answers: the rest of a /free-website application.
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   const locationId = process.env.GHL_LOCATION_ID?.trim();
   if (!token || !locationId) return NextResponse.json({ ok: false, error: "Not configured." }, { status: 503 });
 
-  let data: { answersToken?: unknown; message?: unknown };
+  let data: { answersToken?: unknown; message?: unknown; marketing?: unknown };
   try {
     data = await req.json();
   } catch {
@@ -46,6 +46,22 @@ export async function POST(req: Request) {
   }
   const contactId = verifyContactToken(data.answersToken, token);
   if (!contactId) return NextResponse.json({ ok: false, error: "This form has expired. Please refresh the page and send it again." }, { status: 403 });
+  // Someone went back and unticked the marketing box: take the tag off.
+  if (data.marketing === false && data.message === undefined) {
+    try {
+      const off = await call(`${GHL_API_BASE}/contacts/${contactId}/tags`, {
+        method: "DELETE",
+        headers: HEADERS(token),
+        body: JSON.stringify({ tags: [MARKETING_TAG] }),
+      });
+      if (!off.ok) throw new Error(`remove tag: GHL ${off.status}`);
+      return NextResponse.json({ ok: true });
+    } catch (err) {
+      console.error("[free-website-answers] marketing tag not removed:", err);
+      return NextResponse.json({ ok: false, error: "Something went wrong. Please try again." }, { status: 502 });
+    }
+  }
+
   const message = typeof data.message === "string" ? data.message.trim().slice(0, 5000) : "";
   if (!message) return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
 

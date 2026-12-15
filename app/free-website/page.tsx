@@ -16,9 +16,13 @@ import {
   AREAS_TEXT,
   BUILT_BY,
   CLOSES,
+  DRAWN_BY,
+  FREE_REVISIONS,
   PAGE_PATH,
-  PICKED,
+  MAX_PAGES,
   PLAN_MONTHLY,
+  REPLY_DAYS,
+  TERMS_PATH,
   TOTAL_BUILDS,
   applyState,
 } from "@/lib/freeWebsite2027";
@@ -68,13 +72,13 @@ export const metadata: Metadata = {
 
 const STEPS: { n: string; title: string; body: string }[] = [
   { n: "01", title: `Apply by ${CLOSES}.`, body: "Tell us about your business. It takes a couple of minutes." },
-  { n: "02", title: `We pick ${TOTAL_BUILDS} on ${PICKED}.`, body: "We get in touch with the businesses we've picked." },
+  { n: "02", title: `We pick ${TOTAL_BUILDS} at random.`, body: `We draw the winners and get in touch with them by ${DRAWN_BY}.` },
   { n: "03", title: `Built by ${BUILT_BY}.`, body: "We design and build your new website, free." },
 ];
 
 const GET: { title: string; body: string; tag: string }[] = [
-  { title: "A new website", body: "Designed and built for your business, at no cost.", tag: "Free" },
-  { title: "Ready by February", body: `Every one of the ${TOTAL_BUILDS} sites is built by ${BUILT_BY}.`, tag: "2027" },
+  { title: "A new website", body: `Up to ${MAX_PAGES} pages, designed and built for your business at no cost, with ${FREE_REVISIONS === 1 ? "one free round" : `${FREE_REVISIONS} free rounds`} of changes.`, tag: "Free" },
+  { title: "Ready by the end of February", body: `All ${TOTAL_BUILDS} websites are designed and built by then.`, tag: "2027" },
   {
     title: "Optional aftercare",
     body: `Want us to look after it? Hosting, maintenance and unlimited changes each month for £${PLAN_MONTHLY}, with no minimum term.`,
@@ -85,14 +89,21 @@ const GET: { title: string; body: string; tag: string }[] = [
 const FAQS = [
   {
     q: "Is it really free?",
-    a: `Yes. The design and build cost nothing. If you'd like us to host and look after the site afterwards, there's an optional £${PLAN_MONTHLY} a month plan covering hosting, maintenance and unlimited changes, with no minimum term.`,
+    a: `Yes. The design and build cost nothing, and it's free to apply. You pay for your own domain name, and for hosting if you don't take our optional £${PLAN_MONTHLY} a month plan.`,
   },
+  {
+    q: "What's included?",
+    a: `A website of up to ${MAX_PAGES} pages, designed and built for you, with ${FREE_REVISIONS === 1 ? "one free round" : `${FREE_REVISIONS} free rounds`} of changes. Paid extras, such as paid plugins or stock photos, aren't included.`,
+  },
+  {
+    q: "What if I don't want the monthly plan?",
+    a: "That's fine. The website's still yours, and we'll send you the files to host wherever you like.",
+  },
+  { q: "How do you pick the winners?", a: `At random, from every business that finishes the form before applications close. Your answers don't affect your chances.` },
   { q: "Who can apply?", a: `Any business in ${AREAS_TEXT}, whatever its size or trade.` },
   { q: "Do I need a website already?", a: "No. We can build you one from scratch or rebuild the one you have." },
-  { q: "When will I hear back?", a: `We pick the ${TOTAL_BUILDS} businesses on ${PICKED} and get in touch with them then.` },
-  { q: "When will my website be ready?", a: `Every site is built by ${BUILT_BY}.` },
-  // TODO(Jack): what happens to hosting if a business doesn't take the plan
-  // (hand over, or they host it themselves). Add the answer here once decided.
+  { q: "When will I hear back?", a: `Applications close ${CLOSES}. We draw the ${TOTAL_BUILDS} winners and contact them by ${DRAWN_BY}. Winners have ${REPLY_DAYS} days to reply before we draw someone else.` },
+  { q: "When will my website be ready?", a: `By ${BUILT_BY}. We'll give you a date to send us your logo, photos and wording, and you'll need to meet it to keep your place.` },
 ];
 
 /* ---------------------------------------------------------------- Styles */
@@ -149,6 +160,9 @@ function SiteFooter() {
   return (
     <footer className={`${wrap} pb-28 pt-8 text-center lg:pb-12`}>
       <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-5">
+        <a href={TERMS_PATH} className="inline-block py-2.5 text-[0.78rem] text-ink-3 transition-colors duration-300 hover:text-ink sm:py-1">
+          Offer terms
+        </a>
         {LEGAL_DOCS.map((doc) => (
           <a key={doc.slug} href={`/legal/${doc.slug}`} className="inline-block py-2.5 text-[0.78rem] text-ink-3 transition-colors duration-300 hover:text-ink sm:py-1">
             {doc.label}
@@ -210,6 +224,12 @@ function Hero() {
               <span className="fw-link">How it works</span>
             </a>
           </div>
+          <p className="mt-6 max-w-[58ch] text-[0.84rem] leading-relaxed text-ink-3">
+            Up to {MAX_PAGES} pages. Winners are picked at random. You pay for your domain, and for hosting unless you take the optional £{PLAN_MONTHLY} a month plan.{" "}
+            <a href={TERMS_PATH} className="underline underline-offset-2 transition-colors hover:text-ink">
+              Offer terms
+            </a>
+          </p>
         </div>
         {/* The video comes before the key facts on a phone, and runs full width below both on desktop. */}
         <div className="lg:order-last lg:col-span-2">
@@ -363,7 +383,7 @@ function Apply() {
             Apply for your <span className="bf-em">free website.</span>
           </h2>
           <p className="mt-5 max-w-[44ch] leading-relaxed text-ink-2">
-            Tell us about your business. Applications close {CLOSES} and we pick the {TOTAL_BUILDS} businesses the same day.
+            Tell us about your business. Applications close {CLOSES} and we draw the {TOTAL_BUILDS} winners at random by {DRAWN_BY}.
           </p>
         </div>
         <ApplyForm />
