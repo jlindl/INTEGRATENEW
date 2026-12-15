@@ -45,9 +45,9 @@ export function OfferVideo({ src, poster, label, length }: { src: string; poster
         className="absolute inset-0 h-full w-full object-contain"
       />
       {!playing && (
-        <button type="button" onClick={play} aria-label={`Play video: ${label}`} className="group absolute inset-0 h-full w-full cursor-pointer">
+        <button type="button" onClick={play} data-light aria-label={`Play video: ${label}`} className="fw-poster group absolute inset-0 h-full w-full cursor-pointer">
           <Image src={poster} alt="" fill sizes="(min-width: 1152px) 1088px, 100vw" className="object-cover" />
-          <span className="absolute inset-x-0 bottom-[9%] flex justify-center sm:bottom-[8%]">
+          <span className="fw-magnet absolute inset-x-0 bottom-[9%] flex justify-center sm:bottom-[8%]">
             <span className="inline-flex min-h-11 items-center gap-2.5 rounded-full bg-paper px-5 py-2.5 text-[0.95rem] font-semibold text-ink shadow-lg transition-transform duration-300 group-hover:scale-[1.04] sm:px-7 sm:py-4 sm:text-[1.05rem]">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                 <path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z" />

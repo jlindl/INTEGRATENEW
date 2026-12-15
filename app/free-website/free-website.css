@@ -1,0 +1,247 @@
+/* /free-website hover work. One idea throughout: a soft silver light that
+   follows the cursor (positions set by PointerLight), with small movements on
+   the things you can click. Mouse only, so a tap on a phone never leaves
+   anything stuck, and movement is off with reduced motion. */
+
+/* Arrow that rolls out to the right while the next one rolls in. */
+.fw-roll {
+  display: inline-grid;
+  overflow: hidden;
+}
+.fw-roll > span {
+  grid-area: 1 / 1;
+}
+.fw-roll > span:last-child {
+  translate: -130% 0;
+}
+.fw-roll--up > span:last-child {
+  translate: -110% 110%;
+}
+
+/* Links whose underline redraws itself. */
+.fw-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 3px;
+}
+
+/* Light for cards: a brighter hairline and a faint glow, both under the cursor. */
+.fw-light {
+  position: relative;
+}
+.fw-light::before,
+.fw-light::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-out-expo);
+}
+.fw-light::before {
+  inset: 0;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), var(--fw-glow, rgb(200 204 210 / 0.28)), transparent 70%);
+}
+.fw-light::after {
+  inset: -1px;
+  padding: 1.5px;
+  background: radial-gradient(15rem circle at var(--mx, 50%) var(--my, 50%), var(--fw-edge, rgb(69 72 78 / 0.75)), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.fw-light > * {
+  position: relative;
+}
+.fw-light--dark {
+  --fw-glow: rgb(201 206 215 / 0.13);
+  --fw-edge: rgb(226 230 237 / 0.7);
+}
+.fw-light--wide::before {
+  background: radial-gradient(38rem circle at var(--mx, 50%) var(--my, 50%), rgb(201 206 215 / 0.12), transparent 70%);
+}
+
+/* The big 27: silver catches the light where the cursor is, then fades back. */
+@property --fw-sheen {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #f2f1ec;
+}
+.fw-27 {
+  --fw-sheen: #f2f1ec;
+  background: radial-gradient(11rem circle at calc(var(--mx, 0px) - 2rem) calc(var(--my, 0px) - 4rem), var(--fw-sheen), transparent 75%), var(--color-ivory);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: --fw-sheen 0.6s ease;
+}
+
+/* "Visit site" pill that trails the cursor over a screenshot. */
+.fw-visit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* FAQ answers open smoothly where the browser supports it. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fw-faq {
+      interpolate-size: allow-keywords;
+    }
+    .fw-faq details::details-content {
+      height: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        height 0.5s var(--ease-out-expo),
+        opacity 0.4s ease,
+        content-visibility 0.5s allow-discrete;
+    }
+    .fw-faq details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fw-light:hover::before,
+  .fw-light:hover::after {
+    opacity: 1;
+  }
+
+  .fw-tilt:hover .fw-27 {
+    --fw-sheen: #868c98;
+  }
+
+  .fw-apply-now {
+    background-image: linear-gradient(var(--color-carbon), var(--color-carbon));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 0;
+    transition:
+      background-size 0.45s var(--ease-out-expo),
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+  .fw-apply-now:hover {
+    background-size: 100% 100%;
+    border-color: var(--color-carbon);
+    color: var(--color-ivory);
+  }
+
+  /* Work: the one you're on stays bright, the rest step back. */
+  .fw-work a {
+    transition:
+      opacity 0.45s ease,
+      translate 0.5s var(--ease-out-expo),
+      box-shadow 0.5s var(--ease-out-expo);
+  }
+  .fw-work:has(a:hover) a:not(:hover) {
+    opacity: 0.5;
+  }
+  .fw-work a:hover .fw-visit,
+  .fw-work a:focus-visible .fw-visit {
+    opacity: 1;
+  }
+
+  .fw-faq summary > span:last-child {
+    transition:
+      rotate 0.4s var(--ease-out-expo),
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+  .fw-faq summary:hover > span:last-child {
+    background-color: var(--color-carbon);
+    border-color: var(--color-carbon);
+    color: var(--color-ivory);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .fw-roll > span {
+    transition: translate 0.5s var(--ease-out-expo);
+  }
+  :is(a, button):hover > .fw-roll > span:first-child {
+    translate: 130% 0;
+  }
+  a:hover .fw-roll--up > span:first-child {
+    translate: 110% -110%;
+  }
+  :is(a, button):hover > .fw-roll > span:last-child,
+  a:hover .fw-roll--up > span:last-child {
+    translate: 0 0;
+  }
+
+  .fw-link:hover {
+    animation: fw-underline 0.7s var(--ease-out-expo);
+  }
+
+  .fw-logo svg,
+  .fw-logo img {
+    transition: translate 0.5s var(--ease-out-expo);
+  }
+  .fw-logo:hover svg,
+  .fw-logo:hover img {
+    translate: 3px 0;
+  }
+
+  .fw-tilt {
+    transform: perspective(1200px) rotateX(calc(var(--ny, 0) * -5deg)) rotateY(calc(var(--nx, 0) * 5deg));
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  .fw-poster img {
+    transition: scale 1.4s var(--ease-out-expo);
+  }
+  .fw-poster:hover img {
+    scale: 1.025;
+  }
+  .fw-magnet {
+    translate: calc(var(--nx, 0) * 44px) calc(var(--ny, 0) * 16px);
+    transition: translate 0.6s var(--ease-out-expo);
+  }
+
+  .fw-visit {
+    transform: translate(-50%, -50%);
+    translate: var(--mx, 9rem) var(--my, 5.5rem);
+    scale: 0.7;
+    transition:
+      opacity 0.25s ease,
+      scale 0.45s var(--ease-out-expo),
+      translate 0.5s var(--ease-out-expo);
+  }
+  .fw-work a:hover .fw-visit,
+  .fw-work a:focus-visible .fw-visit {
+    scale: 1;
+  }
+
+  .fw-faq summary > span:first-child {
+    transition: translate 0.5s var(--ease-out-expo);
+  }
+  .fw-faq summary:hover > span:first-child {
+    translate: 0.5rem 0;
+  }
+}
+
+@keyframes fw-underline {
+  0% {
+    background-size: 100% 1px;
+    background-position: 100% 100%;
+  }
+  45% {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+  46% {
+    background-size: 0 1px;
+    background-position: 0 100%;
+  }
+  100% {
+    background-size: 100% 1px;
+    background-position: 0 100%;
+  }
+}

@@ -7,6 +7,8 @@ import { CookieSettingsLink } from "@/components/analytics/CookieBanner";
 import { RevealObserver } from "@/components/black-friday/RevealObserver";
 import { ApplyForm } from "@/components/free-website-2027/ApplyForm";
 import { OfferVideo } from "@/components/free-website-2027/OfferVideo";
+import { PointerLight } from "@/components/free-website-2027/PointerLight";
+import { RollArrow } from "@/components/free-website-2027/RollArrow";
 import { StickyCta } from "@/components/trades/StickyCta";
 import { LogoMark } from "@/components/ui/LogoMark";
 import {
@@ -23,6 +25,7 @@ import {
 import { PROOF } from "@/lib/film/content";
 import { LEGAL_DOCS } from "@/lib/legalData";
 import "../black-friday/black-friday.css";
+import "./free-website.css";
 
 /**
  * /free-website: 27 for 2027, free website builds for 27 businesses in
@@ -98,9 +101,9 @@ const eyebrow = "font-mono text-[0.72rem] uppercase tracking-[0.14em] text-ink-3
 const h2 = "mt-3 text-balance text-[clamp(2rem,5.6vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.05em] text-ink";
 const wrap = "mx-auto max-w-6xl px-5 sm:px-8";
 
-function R({ as: Tag = "div", delay = 0, className = "", children }: { as?: "div" | "li"; delay?: number; className?: string; children: ReactNode }) {
+function R({ as: Tag = "div", delay = 0, light = false, className = "", children }: { as?: "div" | "li"; delay?: number; light?: boolean; className?: string; children: ReactNode }) {
   return (
-    <Tag className={`bf-reveal ${className}`} style={delay ? ({ "--bf-d": `${delay}s` } as CSSProperties) : undefined}>
+    <Tag data-light={light || undefined} className={`bf-reveal ${light ? "fw-light" : ""} ${className}`} style={delay ? ({ "--bf-d": `${delay}s` } as CSSProperties) : undefined}>
       {children}
     </Tag>
   );
@@ -118,9 +121,7 @@ function CtaButton({ tone = "dark", id, className = "" }: { tone?: "dark" | "sil
       className={`bf-btn group inline-flex min-h-[3.4rem] items-center justify-center gap-2.5 rounded-full px-7 py-4 text-base font-semibold transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${look} ${className}`}
     >
       Apply for a free website
-      <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-        →
-      </span>
+      <RollArrow />
     </a>
   );
 }
@@ -128,14 +129,14 @@ function CtaButton({ tone = "dark", id, className = "" }: { tone?: "dark" | "sil
 function Header({ open }: { open: boolean }) {
   return (
     <header className={`${wrap} flex items-center justify-between pt-5 sm:pt-7`}>
-      <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center gap-2.5">
+      <Link href="/" prefetch={false} className="fw-logo inline-flex min-h-11 items-center gap-2.5">
         <LogoMark className="h-7 w-7" />
         <span className="text-lg font-semibold tracking-[-0.03em] text-ink">Integrate</span>
       </Link>
       {open ? (
         <a
           href="#apply"
-          className="inline-flex min-h-10 items-center rounded-full border border-line-2 bg-card/70 px-4 text-[0.88rem] font-medium text-ink transition-colors hover:border-ink"
+          className="fw-apply-now inline-flex min-h-10 items-center rounded-full border border-line-2 bg-card/70 px-4 text-[0.88rem] font-medium text-ink"
         >
           Apply now
         </a>
@@ -169,10 +170,10 @@ function KeyFacts() {
     { k: "Sites built by", v: "End of February" },
   ];
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] bg-carbon p-6 text-ivory shadow-[0_1px_0_rgba(255,255,255,0.07)_inset,0_24px_50px_-20px_rgba(10,10,12,0.55)] sm:p-8">
-      <span className="silver-sheen absolute inset-x-0 top-0 h-px opacity-60" aria-hidden="true" />
+    <div data-light className="fw-light fw-light--dark fw-tilt relative rounded-[1.75rem] bg-carbon p-6 text-ivory shadow-[0_1px_0_rgba(255,255,255,0.07)_inset,0_24px_50px_-20px_rgba(10,10,12,0.55)] sm:p-8">
+      <span className="silver-sheen !absolute inset-x-7 top-0 h-px opacity-60" aria-hidden="true" />
       <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-halo">27 for 2027</p>
-      <p className="mt-3 font-mono text-[clamp(5rem,18vw,8.5rem)] font-medium leading-[0.85] tracking-[-0.07em]" aria-hidden="true">
+      <p className="fw-27 mt-3 font-mono text-[clamp(5rem,18vw,8.5rem)] font-medium leading-[0.85] tracking-[-0.07em]" aria-hidden="true">
         {TOTAL_BUILDS}
       </p>
       <dl className="mt-6 divide-y divide-graphite border-t border-graphite">
@@ -204,9 +205,9 @@ function Hero() {
             <CtaButton id="hero-cta" />
             <a
               href="#how"
-              className="inline-flex min-h-11 items-center justify-center text-[0.98rem] font-medium text-ink underline decoration-line-2 underline-offset-[6px] transition-colors hover:decoration-ink sm:justify-start"
+              className="inline-flex min-h-11 items-center justify-center text-[0.98rem] font-medium text-ink sm:justify-start"
             >
-              How it works
+              <span className="fw-link">How it works</span>
             </a>
           </div>
         </div>
@@ -236,7 +237,7 @@ function WhatYouGet() {
       </R>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {GET.map((g, i) => (
-          <R key={g.title} delay={0.06 * i} className="flex flex-col rounded-[1.4rem] border border-line bg-card p-6 shadow-lift sm:p-7">
+          <R key={g.title} light delay={0.06 * i} className="flex flex-col rounded-[1.4rem] border border-line bg-card p-6 shadow-lift sm:p-7">
             <span className="self-start rounded-full bg-carbon px-2.5 py-1 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-ivory">{g.tag}</span>
             <h3 className="mt-6 text-[1.4rem] font-bold tracking-[-0.035em] text-ink">{g.title}</h3>
             <p className="mt-2 leading-relaxed text-ink-2">{g.body}</p>
@@ -284,22 +285,23 @@ function OurWork() {
         <Link
           href="/web-design"
           prefetch={false}
-          className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-ink underline decoration-line-2 underline-offset-[6px] transition-colors hover:decoration-ink lg:self-auto"
+          className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-ink lg:self-auto"
         >
-          See our web design
-          <span aria-hidden="true">→</span>
+          <span className="fw-link">See our web design</span>
+          <RollArrow />
         </Link>
       </R>
-      <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="fw-work mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {WORK.map((c, i) => (
           <R as="li" key={c.name} delay={0.05 * (i % 3)} className={WORK.length % 3 === 1 && i === WORK.length - 1 ? "lg:col-start-2" : ""}>
             <a
               href={c.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block rounded-[1.4rem] border border-line bg-card p-2.5 shadow-lift transition-[translate,box-shadow] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              data-light
+              className="fw-light group block h-full rounded-[1.4rem] border border-line bg-card p-2.5 shadow-lift hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
-              <div className="relative aspect-[16/10] overflow-hidden rounded-[1.05rem] bg-paper-2">
+              <div data-light className="relative aspect-[16/10] overflow-hidden rounded-[1.05rem] bg-paper-2">
                 <Image
                   src={c.img}
                   alt={`The ${c.name} website, built by Integrate`}
@@ -307,6 +309,9 @@ function OurWork() {
                   sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw"
                   className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
+                <span aria-hidden="true" className="fw-visit whitespace-nowrap rounded-full bg-carbon px-4 py-2.5 text-[0.84rem] font-medium text-ivory shadow-lg">
+                  Visit site
+                </span>
               </div>
               <div className="px-2.5 pb-2 pt-4">
                 <p className="text-[1.1rem] font-semibold tracking-[-0.025em] text-ink">{c.name}</p>
@@ -314,7 +319,7 @@ function OurWork() {
                   {c.industry} · {c.built}
                 </p>
                 <p className="mt-2.5 font-mono text-[0.72rem] text-ink-3 transition-colors group-hover:text-ink">
-                  {c.host} <span aria-hidden="true">↗</span>
+                  {c.host} <RollArrow char="↗" up />
                   <span className="sr-only">(opens in a new tab)</span>
                 </p>
               </div>
@@ -337,7 +342,7 @@ function HowItWorks() {
       </R>
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         {STEPS.map((s, i) => (
-          <R as="li" key={s.n} delay={0.06 * i} className="rounded-[1.4rem] border border-line bg-card p-6 shadow-lift sm:p-7">
+          <R as="li" light key={s.n} delay={0.06 * i} className="rounded-[1.4rem] border border-line bg-card p-6 shadow-lift sm:p-7">
             <span className="font-mono text-[0.72rem] tracking-[0.14em] text-ink-3">{s.n}</span>
             <p className="mt-5 text-[1.2rem] font-semibold leading-snug tracking-[-0.02em] text-ink sm:mt-8">{s.title}</p>
             <p className="mt-1 leading-relaxed text-ink-2">{s.body}</p>
@@ -370,7 +375,7 @@ function Apply() {
 function WhoWeAre() {
   return (
     <section id="about" aria-labelledby="about-title" className="px-3 py-8 sm:px-5">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-carbon px-5 py-14 text-ivory sm:px-10 lg:px-16 lg:py-20">
+      <div data-light className="fw-light fw-light--dark fw-light--wide mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-carbon px-5 py-14 text-ivory sm:px-10 lg:px-16 lg:py-20">
         <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2 lg:items-end lg:gap-12">
           <R>
             <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-halo">Who we are</p>
@@ -401,21 +406,21 @@ function Faq() {
           </h2>
           <p className="mt-5 max-w-[40ch] leading-relaxed text-ink-2">
             Anything else, email{" "}
-            <a href="mailto:sales@integrate-tech.co.uk" className="underline underline-offset-4 hover:text-ink">
+            <a href="mailto:sales@integrate-tech.co.uk" className="fw-link transition-colors hover:text-ink">
               sales@integrate-tech.co.uk
             </a>
             .
           </p>
         </R>
         <R delay={0.08}>
-          <div className="divide-y divide-line border-y border-line">
+          <div className="fw-faq divide-y divide-line border-y border-line">
             {FAQS.map((f) => (
               <details key={f.q} className="group py-1">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-[1.04rem] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  {f.q}
+                  <span>{f.q}</span>
                   <span
                     aria-hidden="true"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-3 transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-3 group-open:rotate-45"
                   >
                     +
                   </span>
@@ -433,7 +438,7 @@ function Faq() {
 function FinalBand() {
   return (
     <section id="final-cta" aria-labelledby="final-title" className="px-3 pb-8 pt-4 sm:px-5">
-      <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-carbon px-6 py-16 text-center text-ivory sm:py-20">
+      <div data-light className="fw-light fw-light--dark fw-light--wide mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-carbon px-6 py-16 text-center text-ivory sm:py-20">
         <R>
           <h2 id="final-title" className="mx-auto max-w-[16ch] text-balance text-[clamp(2.2rem,6.6vw,4.2rem)] font-bold leading-[0.96] tracking-[-0.05em]">
             {TOTAL_BUILDS} free websites. <span className="bf-em">Closes {CLOSES}.</span>
@@ -463,6 +468,7 @@ function OpenPage() {
       </main>
       <SiteFooter />
       <RevealObserver />
+      <PointerLight />
       <StickyCta
         href="#apply"
         label="Apply for a free website"
