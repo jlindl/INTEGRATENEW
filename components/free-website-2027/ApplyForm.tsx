@@ -21,6 +21,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
+import { RollArrow } from "@/components/free-website-2027/RollArrow";
 import { isUkPhone, toE164 } from "@/lib/blackFriday";
 import { APPLIED_TAG, AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, PICKED, PLAN_MONTHLY, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
 
@@ -46,7 +47,7 @@ const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 const label = "mb-1.5 block text-[0.84rem] font-medium text-ink-2";
 const field =
-  "w-full rounded-xl border bg-white px-4 py-3 text-base text-ink placeholder:text-ink-3/70 transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
+  "w-full rounded-xl border bg-white px-4 py-3 text-base text-ink placeholder:text-ink-3/70 transition-[border-color,box-shadow] duration-200 hover:border-ink/40 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10";
 
 const NO_OUTLINE = { outline: "none" } as const;
 
@@ -483,9 +484,7 @@ export function ApplyForm() {
         <button type="submit" disabled={status === "submitting"} className={btn}>
           {status === "submitting" ? (step === LAST ? "Sending…" : "Saving…") : step < LAST ? (step === 2 && !f.inspo.trim() && !f.colours.trim() && !f.socials.trim() ? "Skip" : "Next") : "Send application"}
           {status !== "submitting" && (
-            <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-              →
-            </span>
+            <RollArrow />
           )}
         </button>
       </div>
