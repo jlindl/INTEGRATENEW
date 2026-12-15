@@ -15,7 +15,11 @@ export const TOTAL_BUILDS = 27;
 export const AREAS = ["Lancashire", "Greater Manchester", "Merseyside"] as const;
 export const AREAS_TEXT = "Lancashire, Greater Manchester or Merseyside";
 
-/** The optional aftercare plan. */
+/** What each free build covers (confirmed by Jack, 15 Dec 2026). */
+export const MAX_PAGES = 4;
+export const FREE_REVISIONS = 1;
+
+/** The optional aftercare plan: hosting, maintenance and unlimited changes. */
 export const PLAN_MONTHLY = 40;
 
 /**
@@ -27,7 +31,6 @@ export const DEADLINE_MS = Date.parse(DEADLINE_ISO);
 
 /** Plain-English dates used in the copy. */
 export const CLOSES = "1 February";
-export const PICKED = "1 February";
 export const BUILT_BY = "the end of February";
 
 /** GoHighLevel tag and source for applications. */
@@ -36,7 +39,14 @@ export const LEAD_SOURCE = "27 for 2027 page";
 /** Added once the applicant finishes every step, not just their contact details. */
 export const APPLIED_TAG = "free-website-2027-applied";
 
+/** Added only when someone ticks the optional marketing box; removed if they untick it. */
+export const MARKETING_TAG = "free-website-2027-marketing-yes";
+/** The exact wording people tick, saved on the contact as the record of consent. */
+export const MARKETING_CONSENT_TEXT = "I'd like Integrate to send me tips and offers by email, phone, text or WhatsApp.";
+
 export const PAGE_PATH = "/free-website";
+export const TERMS_SLUG = "27-for-2027";
+export const TERMS_PATH = `/legal/${TERMS_SLUG}`;
 
 export type ApplyState = "open" | "closed";
 

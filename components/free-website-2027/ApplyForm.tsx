@@ -23,7 +23,7 @@ import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
 import { RollArrow } from "@/components/free-website-2027/RollArrow";
 import { isUkPhone, toE164 } from "@/lib/blackFriday";
-import { APPLIED_TAG, AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, PICKED, PLAN_MONTHLY, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
+import { APPLIED_TAG, AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, MARKETING_CONSENT_TEXT, MARKETING_TAG, PLAN_MONTHLY, TERMS_PATH, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
 
 const WEBSITE_OPTIONS = ["Yes", "No"] as const;
 type WebsiteAnswer = (typeof WEBSITE_OPTIONS)[number] | "";
@@ -141,6 +141,8 @@ export function ApplyForm() {
   const [f, setF] = useState<Fields>({ name: "", business: "", does: "", town: "", phone: "", email: "", inspo: "", colours: "", socials: "", extra: "" });
   const [plan, setPlan] = useState<PlanAnswer>("");
   const [website, setWebsite] = useState<WebsiteAnswer>("");
+  /** Optional and unticked by default: never needed to apply. */
+  const [marketing, setMarketing] = useState(false);
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -155,6 +157,8 @@ export function ApplyForm() {
   /** Signed handle for the saved contact, and the details it was saved with. */
   const answersToken = useRef<string | undefined>(undefined);
   const savedAs = useRef("");
+  /** Whether the saved contact currently carries the marketing tag. */
+  const taggedMarketing = useRef(false);
   const started = useRef(false);
 
   useEffect(() => {
@@ -219,6 +223,9 @@ export function ApplyForm() {
     return { name, firstName, lastName: rest.join(" ") || undefined, phone: toE164(f.phone), email: f.email.trim() };
   };
 
+  /** Goes on the contact as the record of what they chose and the words they saw. */
+  const consentLine = () => `Marketing consent: ${marketing ? "YES" : "NO"} (optional box: "${MARKETING_CONSENT_TEXT}")`;
+
   const fullMessage = () =>
     [
       `27 for 2027: application for a free website build`,
@@ -231,6 +238,7 @@ export function ApplyForm() {
       f.socials.trim() ? `Socials: ${f.socials.trim()}` : "",
       `Wants us to host and manage it (£${PLAN_MONTHLY}/month): ${plan}`,
       f.extra.trim() ? `Anything else: ${f.extra.trim()}` : "",
+      consentLine(),
       utm.current.length ? `Ad: ${utm.current.join(", ")}` : "",
     ]
       .filter(Boolean)
@@ -246,7 +254,7 @@ export function ApplyForm() {
   /** Step 1: save the lead in GHL now, so we keep it even if they stop here. */
   async function saveLead() {
     const c = contact();
-    const key = `${c.name}|${c.phone}|${c.email}`;
+    const key = `${c.name}|${c.phone}|${c.email}|${marketing}`;
     if (savedAs.current === key) return true;
     const firstSave = !savedAs.current;
     const metaEventId = newMetaEventId();
@@ -259,15 +267,21 @@ export function ApplyForm() {
         primaryFocus: "27 for 2027: free website build",
         message: [
           "27 for 2027: started an application for a free website build. Contact details only so far; the rest follows as another note if they finish.",
+          consentLine(),
           utm.current.length ? `Ad: ${utm.current.join(", ")}` : "",
         ]
           .filter(Boolean)
           .join("\n"),
         source: LEAD_SOURCE,
-        tags: [LEAD_TAG],
+        tags: marketing ? [LEAD_TAG, MARKETING_TAG] : [LEAD_TAG],
         company_website: honeypotRef.current?.value ?? "",
       });
       answersToken.current = json.answersToken;
+      // Unticked after saving: take the tag back off, so nobody is marketed to by mistake.
+      if (!marketing && taggedMarketing.current && answersToken.current) {
+        await post("/api/free-website-answers", { answersToken: answersToken.current, marketing: false });
+      }
+      taggedMarketing.current = marketing;
       savedAs.current = key;
       if (firstSave) {
         track("generate_lead", { form: "free_website_2027", source: LEAD_SOURCE });
@@ -316,7 +330,7 @@ export function ApplyForm() {
           primaryFocus: "27 for 2027: free website build",
           message,
           source: LEAD_SOURCE,
-          tags: [LEAD_TAG, APPLIED_TAG],
+          tags: marketing ? [LEAD_TAG, APPLIED_TAG, MARKETING_TAG] : [LEAD_TAG, APPLIED_TAG],
           company_website: honeypotRef.current?.value ?? "",
         });
       }
@@ -338,7 +352,7 @@ export function ApplyForm() {
           Application received.
         </h3>
         <p className="mt-2 text-[1.05rem] leading-relaxed text-ink-2">
-          Thanks. We pick the {TOTAL_BUILDS} businesses on {PICKED} and will be in touch.
+          Thanks, you&apos;re in the draw. We pick the {TOTAL_BUILDS} winners at random once applications close, and we&apos;ll be in touch if you&apos;re one of them.
         </p>
       </div>
     );
@@ -408,6 +422,18 @@ export function ApplyForm() {
             <div className="sm:col-span-2">{textField("name")}</div>
             {textField("phone")}
             {textField("email")}
+            <label htmlFor="fw-marketing" className="flex cursor-pointer items-start gap-3 text-[0.88rem] leading-relaxed text-ink-2 sm:col-span-2">
+              <input
+                id="fw-marketing"
+                type="checkbox"
+                checked={marketing}
+                onChange={(e) => setMarketing(e.target.checked)}
+                className="mt-[0.2rem] h-[1.1rem] w-[1.1rem] shrink-0 accent-[#1b1a16]"
+              />
+              <span>
+                {MARKETING_CONSENT_TEXT} <span className="text-ink-3">Optional. It doesn&apos;t affect your application, and you can opt out at any time.</span>
+              </span>
+            </label>
           </div>
         ) : null}
         {step === 1 ? (
@@ -491,7 +517,11 @@ export function ApplyForm() {
 
       {step === 0 ? (
         <p className="mt-3 text-[0.8rem] leading-relaxed text-ink-3">
-          Open to businesses in {AREAS_TEXT}. We use your details to assess your application and contact you about it.{" "}
+          Open to businesses in {AREAS_TEXT}. By applying you agree to the{" "}
+          <a href={TERMS_PATH} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+            offer terms
+          </a>
+          . We use your details to run the offer and contact you about it.{" "}
           <a href="/legal/privacy" className="underline underline-offset-2 hover:text-ink">
             Privacy Policy
           </a>

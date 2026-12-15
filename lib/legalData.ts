@@ -13,6 +13,8 @@
  * looking finished when it still needs your details.
  */
 
+import { AREAS, BUILT_BY, FREE_REVISIONS, MAX_PAGES, PLAN_MONTHLY, TERMS_SLUG, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
+
 export const COMPANY = {
   name: "Integrate AI Solutions Limited",
   shortName: "Integrate",
@@ -450,15 +452,130 @@ const accessibility: LegalDoc = {
 };
 
 /* ------------------------------------------------------------------ */
+/*  27 for 2027 offer terms                                            */
+/* ------------------------------------------------------------------ */
+
+const AREA_LIST = `${AREAS.slice(0, -1).join(", ")} or ${AREAS[AREAS.length - 1]}`;
+
+const freeWebsiteTerms: LegalDoc = {
+  slug: TERMS_SLUG,
+  label: "27 for 2027 Terms",
+  title: "27 for 2027 Terms",
+  summary: `The terms for 27 for 2027: ${TOTAL_BUILDS} free website builds for businesses in ${AREA_LIST}.`,
+  updated: "15 December 2026",
+  intro: `These are the terms for 27 for 2027, our offer of ${TOTAL_BUILDS} free website builds. By applying, you agree to them.`,
+  sections: [
+    {
+      heading: "1. Who runs the offer",
+      blocks: [
+        p(
+          `27 for 2027 is run by Integrate AI Solutions Limited ("Integrate", "we" or "us"), company number ${COMPANY.companyNumber}, ${COMPANY.registeredOffice}. You can contact us at ${COMPANY.email}.`,
+        ),
+      ],
+    },
+    {
+      heading: "2. Who can apply",
+      blocks: [
+        p(`Any business based in ${AREA_LIST}, whatever its size or trade. You must be allowed to apply on the business's behalf. Each business can be entered once.`),
+      ],
+    },
+    {
+      heading: "3. How to apply",
+      blocks: [
+        p(
+          "Fill in every step of the form at integrate-tech.co.uk/free-website. It's free to apply and you don't need to buy anything. Applications close at 23:59 on 1 February 2027. Applications that are late or unfinished won't go into the draw.",
+        ),
+        p("Whether you want our monthly plan, and whether you agree to marketing, makes no difference to your chances."),
+      ],
+    },
+    {
+      heading: "4. How winners are picked",
+      blocks: [
+        p(
+          `Once applications have closed, we draw ${TOTAL_BUILDS} winners at random from all the eligible applications, using a computer process that picks at random. We keep a record of the draw.`,
+        ),
+        p("We contact winners using the phone number and email address on their application. If we've made reasonable efforts and can't reach a winner, or they turn the website down, we may draw another business in their place."),
+        p(
+          `We'll share the winners' business names and areas with anyone who asks at ${COMPANY.email}. If you win and don't want yours shared, tell us and we'll leave it out, though we may have to give it to the Advertising Standards Authority if it asks.`,
+        ),
+      ],
+    },
+    {
+      heading: "5. What winners get",
+      blocks: [
+        ul([
+          `A new website of up to ${MAX_PAGES} pages, designed and built by us at no cost.`,
+          `${FREE_REVISIONS === 1 ? "One round" : `${FREE_REVISIONS} rounds`} of changes to the design, free.`,
+          "The finished website is yours. If you don't take our monthly plan, we send you the website files.",
+        ]),
+        p("There's no cash alternative, and a free website can't be passed on to another business."),
+      ],
+    },
+    {
+      heading: "6. What isn't included",
+      blocks: [
+        ul([
+          "Your domain name. You buy and renew it, with or without our monthly plan.",
+          "Hosting, unless you take our monthly plan. Without it, you arrange and pay for your own.",
+          "Paid extras, such as paid plugins, software subscriptions, stock photos or fonts.",
+          `More than ${MAX_PAGES} pages, or changes after your free round, unless they're covered by our monthly plan or we agree a price with you first.`,
+        ]),
+      ],
+    },
+    {
+      heading: "7. The optional monthly plan",
+      blocks: [
+        p(
+          `If you'd like us to look after the website, the plan is £${PLAN_MONTHLY} a month. It covers hosting, maintenance and unlimited changes to your website. It doesn't cover your domain name or paid extras. There's no minimum term, and you don't have to take it.`,
+        ),
+      ],
+    },
+    {
+      heading: "8. When websites are built",
+      blocks: [
+        p(`We build all ${TOTAL_BUILDS} websites by ${BUILT_BY} 2027. To do that, we need winners to reply to us and send what we ask for, such as their logo, photos and wording, as soon as they can.`),
+        p("You must have the right to use anything you send us for your website."),
+      ],
+    },
+    {
+      heading: "9. Using winners in our marketing",
+      blocks: [
+        p(
+          "If you win and accept the website, you agree that we can show the finished website, along with your business name and logo, in our marketing. That includes our own website, social media, adverts and press. We'll ask you first before using a quote, photo or video of you.",
+        ),
+      ],
+    },
+    {
+      heading: "10. Your information",
+      blocks: [
+        p(
+          "We use the details in your application to run the offer and contact you about it. We only send you other marketing if you tick the box on the form, and you can opt out at any time by replying or emailing us. Our Privacy Policy explains more.",
+        ),
+      ],
+    },
+    {
+      heading: "11. General",
+      blocks: [
+        p("We may turn down an application that breaks these terms or is dishonest. If something outside our control means we have to change or cancel the offer, we'll say so on the offer page and treat applicants fairly."),
+        p("Nothing in these terms limits any liability that can't be limited by law. These terms are governed by the law of England and Wales."),
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
 /*  Registry + lookups                                                 */
 /* ------------------------------------------------------------------ */
 
 export const LEGAL_DOCS: LegalDoc[] = [privacy, terms, cookies, accessibility];
 
+/** Offer terms: have their own page, but stay out of the sitewide footer. */
+const OFFER_DOCS: LegalDoc[] = [freeWebsiteTerms];
+
 export function getLegalDoc(slug: string): LegalDoc | undefined {
-  return LEGAL_DOCS.find((d) => d.slug === slug);
+  return [...LEGAL_DOCS, ...OFFER_DOCS].find((d) => d.slug === slug);
 }
 
 export function allLegalSlugs(): string[] {
-  return LEGAL_DOCS.map((d) => d.slug);
+  return [...LEGAL_DOCS, ...OFFER_DOCS].map((d) => d.slug);
 }
