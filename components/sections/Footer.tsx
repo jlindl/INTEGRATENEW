@@ -7,6 +7,7 @@
 
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { LEGAL_DOCS } from "@/lib/legalData";
+import { LOCATIONS } from "@/lib/webDesignLocations";
 import { CookieSettingsLink } from "@/components/analytics/CookieBanner";
 import { PreferredSourceButton } from "@/components/ui/PreferredSourceButton";
 
@@ -107,6 +108,14 @@ export function Footer() {
           <LinkColumn title="Services" links={SERVICE_LINKS} />
           <LinkColumn title="Connect" links={CONNECT_LINKS} />
         </div>
+
+        {/* Web design areas: sitewide links to the location pages */}
+        <nav aria-label="Web design areas" className="mt-14 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          <h3 className="eyebrow mr-1">Web design in</h3>
+          {LOCATIONS.map((l) => (
+            <FooterLink key={l.slug} href={`/web-design/${l.slug}`}>{l.name}</FooterLink>
+          ))}
+        </nav>
 
         {/* Bottom bar */}
         <div className="hairline-t mt-16 flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between">
