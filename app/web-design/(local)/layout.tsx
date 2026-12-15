@@ -1,19 +1,19 @@
-import { Nav } from "@/components/sections/Nav";
-import { Footer } from "@/components/sections/Footer";
+import { LocationNav } from "@/components/web-design/LocationNav";
+import { WebDesignFooter } from "@/components/web-design/WebDesignFooter";
 
 /**
- * Location pages (/web-design/wigan and so on) read like blog posts, so they
- * use the main site's light theme, nav and footer, the same as /blog. The
- * dark /web-design portfolio and trade pages keep their own layouts.
+ * Location pages (/web-design/wigan and so on) read like blog posts, in the
+ * light theme, but belong to Integrate Web Design: its header and its footer,
+ * so every route leads back into the web design section and the portfolio.
  */
 export default function WebDesignLocationLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
-      <Nav />
+      <LocationNav />
       <main id="main">{children}</main>
-      <Footer />
+      <WebDesignFooter />
     </>
   );
 }
