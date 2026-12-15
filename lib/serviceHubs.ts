@@ -122,7 +122,7 @@ export const SERVICE_HUBS: ServiceHub[] = [
     title: "AI chatbot for trade and local business websites",
     h1: "An AI chatbot for your website that books jobs",
     description:
-      "An AI assistant on your website that answers common questions, qualifies visitors and books them in, so website visits turn into enquiries outside working hours.",
+      "An AI assistant on your website that answers common questions, qualifies visitors and books them in, so website visits become enquiries outside working hours.",
     intro: [
       "Most people who visit a trade website leave without getting in touch. Many visit in the evening, when you cannot answer.",
       "Integrate adds an AI assistant to your website that answers common questions, qualifies visitors the same way the WhatsApp agent does, and books them in, so visits turn into enquiries even after hours.",

@@ -57,6 +57,8 @@ export function nicheFaqItems(niche: Niche): NicheFaqItem[] {
   const one = niche.singular.toLowerCase();
   const extra = (getGuide(niche.slug)?.faqs ?? []).map((f) => ({ q: f.q, a: f.a }));
   if (niche.pricing === "on-call") return [...ecommerceFaqs(trade), ...extra];
+  /* Accountants, law firms, dentists and the like aren't trades. */
+  const others = niche.category === "trades" ? "other trades and service businesses" : "other businesses";
   return [
     {
       q: `How much does a website for ${trade} cost?`,
@@ -76,7 +78,7 @@ export function nicheFaqItems(niche: Niche): NicheFaqItem[] {
     },
     {
       q: `Do you build websites for ${trade} anywhere in the UK?`,
-      a: `Yes. Integrate works with ${trade} and other trades and service businesses across the UK. Everything can be done by phone, video call and email, so it doesn't matter where you're based.`,
+      a: `Yes. Integrate works with ${trade} and ${others} across the UK. Everything can be done by phone, video call and email, so it doesn't matter where you're based.`,
     },
     ...extra,
   ];

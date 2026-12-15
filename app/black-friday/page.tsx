@@ -77,7 +77,9 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: PAGE_PATH },
     openGraph: { title, description, url: PAGE_PATH, type: "website", siteName: "Integrate", locale: "en_GB" },
     twitter: { card: "summary_large_image", title, description },
-    robots: isProduction ? undefined : { index: false, follow: false },
+    // Once the offer has ended the page is a short "ended" notice: keep it out of the index
+    // (links still followed) so it isn't a thin page competing with /web-design.
+    robots: !isProduction ? { index: false, follow: false } : live ? undefined : { index: false, follow: true },
   };
 }
 

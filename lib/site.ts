@@ -13,3 +13,15 @@ export const CONTACT_PATH = "/contact";
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/**
+ * The default share card (app/opengraph-image.tsx). Pages that set their own
+ * openGraph object replace the inherited one, image included, so they list
+ * this explicitly unless they have a card of their own.
+ */
+export const DEFAULT_OG_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Integrate. AI automation, lead generation and web design.",
+};

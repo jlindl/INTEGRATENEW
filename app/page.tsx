@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { organizationGraph } from "@/lib/schema";
 import { Footer } from "@/components/sections/Footer";
 import { FilmNav } from "@/components/film/FilmNav";
 import { FilmDirector } from "@/components/film/FilmDirector";
@@ -51,7 +49,6 @@ export default function Home() {
   const blackFriday = offerState() === "live";
   return (
     <div className={`film ${frauncesItalic.variable}`}>
-      <JsonLd data={organizationGraph()} />
       <FilmNav />
       <main id="main">
         <Hero announcement={blackFriday ? <HomeBanner deadline={DEADLINE_MS} price={PRICE_MONTHLY} /> : null} />

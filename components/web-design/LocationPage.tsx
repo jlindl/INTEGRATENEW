@@ -18,7 +18,7 @@ import { postFaqs, postHeadings } from "@/lib/blog";
 import { getLocation, locationBody, type WebDesignLocation } from "@/lib/webDesignLocations";
 import { CLIENT_WORK } from "@/lib/clientWork";
 import { ORG_ID } from "@/lib/schema";
-import { absoluteUrl } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, absoluteUrl } from "@/lib/site";
 
 export function locationMetadata(slug: string): Metadata {
   const loc = getLocation(slug);
@@ -35,8 +35,14 @@ export function locationMetadata(slug: string): Metadata {
       url: path,
       siteName: "Integrate",
       locale: "en_GB",
+      images: [DEFAULT_OG_IMAGE],
     },
-    twitter: { card: "summary_large_image", title: loc.seoTitle, description: loc.metaDescription },
+    twitter: {
+      card: "summary_large_image",
+      title: loc.seoTitle,
+      description: loc.metaDescription,
+      images: [DEFAULT_OG_IMAGE.url],
+    },
   };
 }
 
