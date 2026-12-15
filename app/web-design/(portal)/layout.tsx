@@ -31,7 +31,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Integrate Web Design | Websites & apps that perform",
   description:
-    "We build websites and mobile apps that look sharp and actually bring in work. Live client sites and working demos. Click into any of it.",
+    "Websites and mobile apps that look sharp and actually bring in work, for UK trades and businesses. Live client sites and working demos. Click into any of it.",
   alternates: { canonical: "/web-design" },
   openGraph: {
     title: "Integrate Web Design | Websites & apps that perform",

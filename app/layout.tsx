@@ -8,6 +8,8 @@ import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { CookieBanner } from "@/components/analytics/CookieBanner";
 import { ContactClickTracker } from "@/components/analytics/ContactClickTracker";
 import { SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { organizationGraph } from "@/lib/schema";
 
 /* Editorial display face — variable, with optical sizing (opsz/SOFT/WONK) */
 const fraunces = localFont({
@@ -66,6 +68,10 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        {/* The business (ProfessionalService) and WebSite nodes on every page, so
+            the Service, BlogPosting and FAQ schema on inner pages, which point
+            at #organization as provider or publisher, resolve on the same page. */}
+        <JsonLd data={organizationGraph()} />
         {children}
         {/* Film grain over everything — gives the light theme physical texture */}
         <div className="grain" aria-hidden="true" />

@@ -56,15 +56,19 @@ const frauncesItalic = localFont({
 
 const isProduction = process.env.VERCEL_ENV === "production";
 
-const TITLE = `27 Free Website Builds for 2027 | Lancashire, Manchester and Merseyside | Integrate`;
-const DESCRIPTION = `We're building ${TOTAL_BUILDS} local businesses a new website for free in 2027. Open to any business in ${AREAS_TEXT}. Applications close ${CLOSES}.`;
+/* Title within the 70 characters the SEO engine allows, description within 140 to 160. */
+const TITLE = `27 Free Website Builds for 2027 | Lancashire, Manchester, Merseyside`;
+const DESCRIPTION = `We're building ${TOTAL_BUILDS} local businesses a free website in 2027. Open to any business in ${AREAS_TEXT}. Applications close ${CLOSES}.`;
+/* The film's thumbnail doubles as the share card (this page sets its own openGraph, so it
+   would otherwise go out with no image). */
+const SHARE_IMAGE = { url: "/media/free-website/27-for-2027-poster.jpg", width: 2400, height: 1350, alt: "27 for 2027: free website builds from Integrate" };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PAGE_PATH },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_PATH, type: "website", siteName: "Integrate", locale: "en_GB" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_PATH, type: "website", siteName: "Integrate", locale: "en_GB", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [SHARE_IMAGE.url] },
   robots: isProduction ? undefined : { index: false, follow: false },
 };
 

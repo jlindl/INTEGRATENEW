@@ -629,6 +629,12 @@ export const NICHES: Niche[] = [
       { value: "Order direct", label: "No third-party commission skimmed" },
       { value: "Photo-first", label: "Built around real food, not clip art" },
     ],
+    /* The page is about delivery and collection kitchens. "Web design for
+       kitchens" was being shown for kitchen fitter searches it can't answer. */
+    seoTitle: "Web design for takeaways and delivery kitchens | Integrate",
+    h1: "Web design for takeaways and delivery kitchens",
+    metaDescription:
+      "Web design for takeaways and delivery kitchens across the UK. Food-first websites that take orders direct, plus SEO and 30 story creatives for £299 a month.",
   },
 
   /* ---- Roofers ------------------------------------------------- */
@@ -908,7 +914,7 @@ export const NICHES: Niche[] = [
     ],
     seoTitle: "Web design for heating engineers and gas engineers | Integrate",
     metaDescription:
-      "Web design for heating and gas engineers across the UK. Websites that win boiler installs and breakdown calls. Website, SEO and 30 story creatives for £299 a month.",
+      "Web design for heating and gas engineers across the UK. Websites that win boiler installs and breakdown calls, with SEO and 30 story creatives for £299 a month.",
   },
 
   /* ---- Builders ------------------------------------------------ */

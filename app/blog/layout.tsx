@@ -7,9 +7,9 @@ import { Footer } from "@/components/sections/Footer";
  * reads as part of Integrate. Nav is fixed, so pages add their own top padding.
  */
 export const metadata: Metadata = {
-  title: "Blog | Integrate",
+  title: { absolute: "Marketing, websites and automation guides for trades | Integrate" },
   description:
-    "Practical notes on getting found, turning enquiries into booked work, and automating the admin, from the Integrate team.",
+    "Practical guides for UK trades on getting found, turning enquiries into booked work and automating the admin, from lead generation to AI assistants.",
   alternates: { canonical: "/blog" },
 };
 

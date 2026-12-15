@@ -5,11 +5,14 @@
  * itself establishes.
  */
 import { postFaqs, type Post } from "@/lib/blog";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
+import { ORG_ID } from "@/lib/schema";
 
 export function PostJsonLd({ post }: { post: Post }) {
   const url = absoluteUrl(`/blog/${post.slug}`);
-  const org = { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL };
+  /* The full business node (with logo, address and profiles) is emitted on
+     every page by the root layout; the post only points at it. */
+  const org = { "@id": ORG_ID };
 
   const place = post.location
     ? {
@@ -35,7 +38,6 @@ export function PostJsonLd({ post }: { post: Post }) {
   const faqs = postFaqs(post.body);
 
   const graph: Record<string, unknown>[] = [
-    org,
     {
       "@type": "BlogPosting",
       "@id": `${url}#article`,
