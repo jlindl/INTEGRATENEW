@@ -38,6 +38,8 @@ export type WebDesignLocation = {
   faqs: { q: string; a: string }[];
   /** Other location pages to link to, most related first. */
   related: string[];
+  /** Portfolio pieces (niche slugs from lib/webDesignData) shown on the page. */
+  showcase: string[];
 };
 
 /** What the monthly plan includes, shown as a table on every location page. */
@@ -107,11 +109,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Wigan",
     kind: "town",
     schemaType: "City",
-    seoTitle: "Web Design Wigan | Websites for Wigan Businesses | Integrate",
+    seoTitle: "Web Design Wigan | Integrate Web Design",
     metaDescription:
       "Web design in Wigan from a studio on Standishgate. Fast, mobile-first websites for Wigan trades and local businesses, with SEO included. Book a call.",
     h1: "Web design in Wigan",
-    lede: "Websites for Wigan businesses, designed and built from our office on Standishgate in the town centre.",
+    lede: "Integrate Web Design builds websites for Wigan businesses, from our office on Standishgate in the town centre.",
     points: ["Office at 98 Standishgate, WN1 1XA", "Meet in person or on a call", "Website, SEO and socials in one plan"],
     covers: ["Wigan town centre", "Standish", "Orrell", "Pemberton", "Hindley", "Ince", "Ashton-in-Makerfield", "Leigh", "Atherton", "Tyldesley", "Golborne", "Shevington", "Aspull"],
     guide: {
@@ -146,7 +148,7 @@ export const LOCATIONS: WebDesignLocation[] = [
           title: "What a website from Integrate includes",
           paras: [
             `${OFFER}`,
-            "Enquiries go straight to your phone. If you want help replying quickly, we also build an [AI WhatsApp assistant](/services/ai-whatsapp-assistant) that answers in seconds, and we run [lead generation](/services/lead-generation) for trades that want more enquiries on top. You can see the kind of sites we build for each trade on our [web design page](/web-design).",
+            "Enquiries from the site go straight to your phone. Before you decide, have a look through [our portfolio](/web-design#work): the sites we design for [plumbers](/web-design/plumbers), [electricians](/web-design/electricians), [builders](/web-design/builders), [restaurants](/web-design/kitchens) and more, most with a live demo you can click through.",
           ],
         },
       ],
@@ -163,6 +165,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Wigan"),
     ],
     related: ["chorley", "greater-manchester", "lancashire", "manchester", "liverpool"],
+    showcase: ["plumbers", "electricians", "builders", "kitchens", "bathroom-fitters", "accountants"],
   },
 
   /* ---- Chorley --------------------------------------------------- */
@@ -171,11 +174,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Chorley",
     kind: "town",
     schemaType: "City",
-    seoTitle: "Web Design Chorley | Websites for Chorley Businesses | Integrate",
+    seoTitle: "Web Design Chorley | Integrate Web Design",
     metaDescription:
       "Web design in Chorley for trades and local businesses. Fast, mobile-first websites with SEO included, from a studio just down the road in Wigan.",
     h1: "Web design in Chorley",
-    lede: "Websites for Chorley trades and local businesses, from a studio a short drive away in Wigan.",
+    lede: "Integrate Web Design builds websites for Chorley trades and local businesses, from our studio a short drive away in Wigan.",
     points: ["Just down the road in Wigan", "Meet in person or on a call", "Website, SEO and socials in one plan"],
     covers: ["Chorley town centre", "Buckshaw Village", "Euxton", "Adlington", "Coppull", "Clayton-le-Woods", "Whittle-le-Woods", "Eccleston", "Croston", "Brinscall", "Leyland"],
     guide: {
@@ -210,7 +213,7 @@ export const LOCATIONS: WebDesignLocation[] = [
           title: "What you get",
           paras: [
             `${OFFER}`,
-            "You can see the kind of sites we build for each trade on our [web design page](/web-design), or [book a call](/contact) and tell us about your business.",
+            "Browse [our portfolio](/web-design#work) to see the kind of sites we build for each trade, or [book a call](/contact) and tell us about your business.",
           ],
         },
       ],
@@ -227,6 +230,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Chorley"),
     ],
     related: ["wigan", "lancashire", "greater-manchester", "manchester", "merseyside"],
+    showcase: ["builders", "joiners", "roofers", "bathroom-fitters", "painters-decorators", "kitchens"],
   },
 
   /* ---- Lancashire ------------------------------------------------ */
@@ -235,11 +239,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Lancashire",
     kind: "county",
     schemaType: "AdministrativeArea",
-    seoTitle: "Web Design Lancashire | Websites for Lancashire Businesses",
+    seoTitle: "Web Design Lancashire | Integrate Web Design",
     metaDescription:
       "Web design across Lancashire for trades and local businesses, from Preston and Chorley to Blackburn, Burnley and the coast. Fast websites with SEO included.",
     h1: "Web design in Lancashire",
-    lede: "Websites for trades and local businesses across Lancashire, from a studio on the county's southern edge in Wigan.",
+    lede: "Integrate Web Design builds websites for trades and local businesses across Lancashire, from our studio on the county's southern edge in Wigan.",
     points: ["Based in Wigan, near the county line", "Work done in person or remotely", "Website, SEO and socials in one plan"],
     covers: ["Preston", "Chorley", "Leyland", "Blackburn", "Darwen", "Burnley", "Accrington", "Lancaster", "Morecambe", "Blackpool", "Fleetwood", "Ormskirk", "Skelmersdale", "Clitheroe"],
     guide: {
@@ -273,7 +277,7 @@ export const LOCATIONS: WebDesignLocation[] = [
           title: "What you get",
           paras: [
             `${OFFER}`,
-            "Based near the southern edge of the county? Our [Chorley](/web-design/chorley) and [Wigan](/web-design/wigan) pages are closer to home. To see what we build for each trade, visit the [web design page](/web-design).",
+            "Based near the southern edge of the county? Our [Chorley](/web-design/chorley) and [Wigan](/web-design/wigan) pages are closer to home. To see what we build for each trade, browse [our portfolio](/web-design#work).",
           ],
         },
       ],
@@ -290,6 +294,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Lancashire"),
     ],
     related: ["chorley", "wigan", "greater-manchester", "merseyside", "manchester"],
+    showcase: ["roofers", "heating-engineers", "joiners", "builders", "electricians", "plumbers"],
   },
 
   /* ---- Greater Manchester ---------------------------------------- */
@@ -298,11 +303,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Greater Manchester",
     kind: "region",
     schemaType: "AdministrativeArea",
-    seoTitle: "Web Design Greater Manchester | Integrate",
+    seoTitle: "Web Design Greater Manchester | Integrate Web Design",
     metaDescription:
       "Web design across Greater Manchester's ten boroughs, from Wigan and Bolton to Stockport and Oldham. Fast, mobile-first websites with SEO included.",
     h1: "Web design in Greater Manchester",
-    lede: "Websites for trades and local businesses across Greater Manchester's ten boroughs, from our office in Wigan.",
+    lede: "Integrate Web Design builds websites for trades and local businesses across Greater Manchester's ten boroughs, from our office in Wigan.",
     points: ["Based in Wigan, one of the ten boroughs", "Meet in person or on a call", "Website, SEO and socials in one plan"],
     covers: ["Wigan", "Bolton", "Bury", "Rochdale", "Oldham", "Tameside", "Stockport", "Trafford", "Salford", "Manchester"],
     guide: {
@@ -336,7 +341,7 @@ export const LOCATIONS: WebDesignLocation[] = [
           title: "What you get",
           paras: [
             `${OFFER}`,
-            "If you want more enquiries on top of the website, we also run [lead generation](/services/lead-generation) and Facebook ads for trades. See the sites we build for each trade on the [web design page](/web-design).",
+            "Every trade buys differently, so every site is designed differently. See how in [our portfolio](/web-design#work), from [roofers](/web-design/roofers) and [heating engineers](/web-design/heating-engineers) to [accountants](/web-design/accountants).",
           ],
         },
       ],
@@ -353,6 +358,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Greater Manchester"),
     ],
     related: ["manchester", "wigan", "lancashire", "chorley", "merseyside"],
+    showcase: ["electricians", "plumbers", "roofers", "heating-engineers", "accountants", "law-firms"],
   },
 
   /* ---- Manchester ------------------------------------------------ */
@@ -361,11 +367,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Manchester",
     kind: "city",
     schemaType: "City",
-    seoTitle: "Web Design Manchester | Small Business Websites | Integrate",
+    seoTitle: "Web Design Manchester | Integrate Web Design",
     metaDescription:
       "Web design in Manchester for small businesses, trades and independents. Fast, mobile-first websites with SEO and social content in one monthly plan.",
     h1: "Web design in Manchester",
-    lede: "Websites for Manchester's small businesses, trades and independents, without the big-agency price tag or wait.",
+    lede: "Integrate Web Design builds websites for Manchester's small businesses, trades and independents, without the big-agency price tag or wait.",
     points: ["Small studio, based in Wigan", "One monthly plan, no big upfront bill", "Website, SEO and socials together"],
     covers: ["City centre", "Northern Quarter", "Ancoats", "Spinningfields", "Deansgate", "Chorlton", "Didsbury", "Withington", "Levenshulme", "Prestwich", "Salford Quays"],
     guide: {
@@ -392,14 +398,15 @@ export const LOCATIONS: WebDesignLocation[] = [
         {
           title: "Booking, ordering and enquiries built in",
           paras: [
-            "If customers book appointments, order or request quotes, the site should let them do it in a couple of taps. We can connect booking systems, enquiry forms that go straight to your phone, and an [AI chatbot](/services/ai-chatbot) or [WhatsApp assistant](/services/ai-whatsapp-assistant) that replies while you are busy.",
+            "If customers book appointments, order or request quotes, the site should let them do it in a couple of taps. We connect booking systems, put menus and prices where people look first, and send enquiry forms straight to your phone.",
+            "You can see it working on a [restaurant site we built](/web-design/kitchens) that takes orders direct, and on the [dental](/web-design/dental-practices) and [law firm](/web-design/law-firms) builds in our portfolio.",
           ],
         },
         {
           title: "What you get",
           paras: [
             `${OFFER}`,
-            "See examples of what we build on our [web design page](/web-design), or [book a call](/contact).",
+            "See examples in [our portfolio](/web-design#work), or [book a call](/contact).",
           ],
         },
       ],
@@ -416,6 +423,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Manchester"),
     ],
     related: ["greater-manchester", "wigan", "liverpool", "lancashire", "chorley"],
+    showcase: ["kitchens", "ecommerce", "dental-practices", "law-firms", "recruiters", "accountants"],
   },
 
   /* ---- Liverpool ------------------------------------------------- */
@@ -424,11 +432,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Liverpool",
     kind: "city",
     schemaType: "City",
-    seoTitle: "Web Design Liverpool | Small Business Websites | Integrate",
+    seoTitle: "Web Design Liverpool | Integrate Web Design",
     metaDescription:
       "Web design in Liverpool for small businesses, trades and independents. Fast, mobile-first websites with SEO and social content in one monthly plan.",
     h1: "Web design in Liverpool",
-    lede: "Websites for Liverpool's trades, independents and small businesses, built to be found and easy to book.",
+    lede: "Integrate Web Design builds websites for Liverpool's trades, independents and small businesses, built to be found and easy to book.",
     points: ["Small studio, based in Wigan", "One monthly plan, no big upfront bill", "Website, SEO and socials together"],
     covers: ["City centre", "Baltic Triangle", "Ropewalks", "Bold Street", "Lark Lane", "Allerton", "Woolton", "Wavertree", "West Derby", "Aigburth", "Crosby"],
     guide: {
@@ -461,7 +469,7 @@ export const LOCATIONS: WebDesignLocation[] = [
           title: "What you get",
           paras: [
             `${OFFER}`,
-            "See examples of what we build on our [web design page](/web-design), or [book a call](/contact).",
+            "See examples in [our portfolio](/web-design#work), or [book a call](/contact).",
           ],
         },
       ],
@@ -478,6 +486,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Liverpool"),
     ],
     related: ["merseyside", "manchester", "wigan", "lancashire", "greater-manchester"],
+    showcase: ["kitchens", "ecommerce", "electricians", "plumbers", "dental-practices", "painters-decorators"],
   },
 
   /* ---- Merseyside ------------------------------------------------ */
@@ -486,11 +495,11 @@ export const LOCATIONS: WebDesignLocation[] = [
     name: "Merseyside",
     kind: "region",
     schemaType: "AdministrativeArea",
-    seoTitle: "Web Design Merseyside | Websites for Local Businesses",
+    seoTitle: "Web Design Merseyside | Integrate Web Design",
     metaDescription:
       "Web design across Merseyside, from Liverpool and the Wirral to Southport, St Helens and Knowsley. Fast, mobile-first websites with SEO included.",
     h1: "Web design in Merseyside",
-    lede: "Websites for trades and local businesses across Merseyside's five boroughs, from a studio next door in Wigan.",
+    lede: "Integrate Web Design builds websites for trades and local businesses across Merseyside's five boroughs, from our studio next door in Wigan.",
     points: ["Based in neighbouring Wigan", "Meet in person or on a call", "Website, SEO and socials in one plan"],
     covers: ["Liverpool", "Wirral", "Birkenhead", "Wallasey", "Sefton", "Southport", "Bootle", "Formby", "Knowsley", "Huyton", "Prescot", "St Helens", "Newton-le-Willows"],
     guide: {
@@ -524,7 +533,7 @@ export const LOCATIONS: WebDesignLocation[] = [
           title: "What you get",
           paras: [
             `${OFFER}`,
-            "Mostly in the city itself? See [web design in Liverpool](/web-design/liverpool). Otherwise, see the sites we build for each trade on the [web design page](/web-design).",
+            "Mostly in the city itself? See [web design in Liverpool](/web-design/liverpool). Otherwise, browse the sites we build for each trade in [our portfolio](/web-design#work).",
           ],
         },
       ],
@@ -541,6 +550,7 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Merseyside"),
     ],
     related: ["liverpool", "wigan", "lancashire", "manchester", "greater-manchester"],
+    showcase: ["plumbers", "roofers", "builders", "heating-engineers", "kitchens", "electricians"],
   },
 ];
 
