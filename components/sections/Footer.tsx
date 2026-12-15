@@ -18,6 +18,8 @@ const PLATFORM_LINKS: LinkItem[] = [
   { label: "Our Process", href: "/#process" },
   { label: "About Us", href: "/#services" },
   { label: "Services", href: "/services" },
+  /* Offer page. Applications close 1 February 2027, so take this out then. */
+  { label: "27 Free Websites", href: "/free-website" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "Blog", href: "/blog" },
 ];
