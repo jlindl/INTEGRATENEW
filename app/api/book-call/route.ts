@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { readMetaContext, sendMetaLead } from "@/lib/metaCapi";
 import { signContactId } from "@/lib/leadAnswers";
+import { LEAD_TAG } from "@/lib/freeWebsite2027";
 
 /**
  * POST /api/book-call — receives the "Book a call" form and forwards the lead
@@ -177,19 +178,25 @@ async function upsertContact(token: string, locationId: string, lead: Lead) {
 }
 
 export async function POST(req: Request) {
-  let data: Partial<Lead> & { company_website?: string; meta?: unknown };
+  let data: Partial<Lead> & { hp_check?: string; meta?: unknown };
   try {
     data = await req.json();
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
 
-  // Honeypot — real users never fill this hidden field. Trimmed, so a stray
-  // space from an autofill can't silently bin a real lead.
-  if (typeof data.company_website === "string" && data.company_website.trim()) {
-    console.warn("[book-call] rejected: honeypot filled — not delivered");
+  // Honeypot: people never see this field. It used to be called
+  // "company_website", which browsers autofilled, so real leads were binned
+  // (15 Dec 2026). The name now means nothing to autofill, and the old key is
+  // ignored. 27 for 2027 applications are never binned: they're entries in a
+  // draw, so a filled trap only tags the contact for a person to check.
+  const trapped = typeof data.hp_check === "string" && data.hp_check.trim() !== "";
+  const keepAnyway = trapped && cleanTags(data.tags).includes(LEAD_TAG);
+  if (trapped && !keepAnyway) {
+    console.warn("[book-call] rejected: honeypot filled, not delivered");
     return NextResponse.json({ ok: true });
   }
+  if (keepAnyway) console.warn("[book-call] honeypot filled on a 27 for 2027 application: delivering with a check-spam tag");
 
   const name = (data.name || "").trim();
   const email = (data.email || "").trim();
@@ -227,7 +234,7 @@ export async function POST(req: Request) {
     vision: str(data.vision),
     timeline: str(data.timeline),
     budget: str(data.budget),
-    tags: cleanTags(data.tags),
+    tags: keepAnyway ? [...cleanTags(data.tags), "check-spam"] : cleanTags(data.tags),
     offerTag: cleanTags([data.offerTag])[0],
   };
 
