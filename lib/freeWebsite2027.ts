@@ -48,6 +48,24 @@ export const MARKETING_TAG = "free-website-2027-marketing-yes";
 /** The exact wording people tick, saved on the contact as the record of consent. */
 export const MARKETING_CONSENT_TEXT = "I'd like Integrate to send me tips and offers by email, phone, text or WhatsApp.";
 
+/**
+ * Where each answer goes in GoHighLevel. Business and town use GHL's built-in
+ * company and city fields. The rest are contact custom fields (text), matched
+ * by these exact names, so renaming one in GHL means renaming it here too.
+ */
+export const GHL_FIELDS = {
+  does: "What the business does",
+  website: "Has a website now",
+  inspo: "Websites they like",
+  colours: "Colours or style ideas",
+  socials: "Socials",
+  plan: "Wants the monthly plan",
+  extra: "Anything else",
+  marketing: "Marketing consent",
+  ad: "Ad details",
+} as const;
+export type AnswerKey = keyof typeof GHL_FIELDS;
+
 export const PAGE_PATH = "/free-website";
 export const TERMS_SLUG = "27-for-2027";
 export const TERMS_PATH = `/legal/${TERMS_SLUG}`;
