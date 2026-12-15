@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CookieSettingsLink } from "@/components/analytics/CookieBanner";
 import { RevealObserver } from "@/components/black-friday/RevealObserver";
 import { ApplyForm } from "@/components/free-website-2027/ApplyForm";
+import { OfferVideo } from "@/components/free-website-2027/OfferVideo";
 import { StickyCta } from "@/components/trades/StickyCta";
 import { LogoMark } from "@/components/ui/LogoMark";
 import {
@@ -208,6 +209,15 @@ function Hero() {
               How it works
             </a>
           </div>
+        </div>
+        {/* The video comes before the key facts on a phone, and runs full width below both on desktop. */}
+        <div className="lg:order-last lg:col-span-2">
+          <OfferVideo
+            src="/media/free-website/27-for-2027.mp4"
+            poster="/media/free-website/27-for-2027-poster.jpg"
+            label="Jack and Jakub explain 27 for 2027"
+            length="0:43"
+          />
         </div>
         <KeyFacts />
       </div>
