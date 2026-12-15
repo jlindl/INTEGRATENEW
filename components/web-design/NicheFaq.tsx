@@ -43,6 +43,19 @@ const INCLUDED = [
   "Small changes done for you each month: new hours, prices, photos, text",
 ];
 
+/** Lines every £299 site gets, shown after a niche's own "included" lines. */
+const INCLUDED_CORE = [
+  "Fast, secure hosting with SSL, backups and updates included",
+  "Small changes done for you each month: new hours, prices, photos, text",
+];
+
+/** The niche's own "what's included" list, falling back to the shared one. */
+function includedFor(niche: Niche): string[] {
+  if (niche.pricing === "on-call") return INCLUDED_ECOMMERCE;
+  const own = getGuide(niche.slug)?.included;
+  return own?.length ? [...own, ...INCLUDED_CORE] : INCLUDED;
+}
+
 const INCLUDED_ECOMMERCE = [
   "A custom storefront designed for your brand, built in Next.js",
   "Shopify behind it for products, stock, checkout and orders",
@@ -57,6 +70,9 @@ export function nicheFaqItems(niche: Niche): NicheFaqItem[] {
   const one = niche.singular.toLowerCase();
   const extra = (getGuide(niche.slug)?.faqs ?? []).map((f) => ({ q: f.q, a: f.a }));
   if (niche.pricing === "on-call") return [...ecommerceFaqs(trade), ...extra];
+  /* A niche with its own FAQs uses only those, so trade pages don't share
+     near identical questions. The shared set below is the fallback. */
+  if (extra.length) return extra;
   /* Accountants, law firms, dentists and the like aren't trades. */
   const others = niche.category === "trades" ? "other trades and service businesses" : "other businesses";
   return [
@@ -118,7 +134,7 @@ export function NicheFaq({
             What&rsquo;s included in a {niche.singular.toLowerCase()} website.
           </h2>
           <ul className="mt-6 flex flex-col gap-3">
-            {(niche.pricing === "on-call" ? INCLUDED_ECOMMERCE : INCLUDED).map((item) => (
+            {includedFor(niche).map((item) => (
               <li key={item} className="flex gap-3 leading-snug text-mist">
                 <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-halo" />
                 {item}
