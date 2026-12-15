@@ -16,7 +16,7 @@ import { PostBody } from "@/components/blog/mdx";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { postFaqs, postHeadings } from "@/lib/blog";
 import { getLocation, locationBody, type WebDesignLocation } from "@/lib/webDesignLocations";
-import { getNiche, type Niche } from "@/lib/webDesignData";
+import { CLIENT_WORK } from "@/lib/clientWork";
 import { ORG_ID } from "@/lib/schema";
 import { absoluteUrl } from "@/lib/site";
 
@@ -85,7 +85,6 @@ export function LocationPage({ slug }: { slug: string }) {
   const body = locationBody(loc);
   const sections = postHeadings(body);
   const related = loc.related.map(getLocation).filter((l): l is WebDesignLocation => Boolean(l));
-  const showcase = loc.showcase.map(getNiche).filter((n): n is Niche => Boolean(n));
 
   return (
     <article className="relative overflow-hidden pt-32 pb-28 md:pt-40 md:pb-36">
@@ -192,42 +191,61 @@ export function LocationPage({ slug }: { slug: string }) {
           )}
         </div>
 
-        {showcase.length > 0 && (
-          <section aria-labelledby="work-heading" className="mx-auto mt-24 max-w-6xl">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="work-heading" className="eyebrow flex items-center gap-3">
+        {/* Our work: the same real-client grid as /free-website, each card opens the live site */}
+        <section id="work" aria-labelledby="work-title" className="mx-auto mt-24 max-w-6xl scroll-mt-24">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow flex items-center gap-3">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                From our portfolio
+                Our work
+              </p>
+              <h2 id="work-title" className="mt-4 font-display-tuned text-[clamp(1.9rem,4vw,2.9rem)] font-medium leading-[1.08] text-ink">
+                Websites we&apos;ve already built.
               </h2>
-              <Link href="/web-design#work" className="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-ink-3 transition-colors hover:text-ink">
-                See all our work →
-              </Link>
+              <p className="mt-4 max-w-[50ch] leading-relaxed text-ink-2">Real sites for real businesses. Each one opens the live site.</p>
             </div>
-            <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {showcase.map((n) => (
-                <li key={n.slug}>
-                  <Link href={`/web-design/${n.slug}`} className="group block overflow-hidden rounded-3xl bg-card hairline">
-                    {n.cover && (
-                      <div className="relative aspect-[16/10] overflow-hidden bg-paper-2">
-                        <Image
-                          src={n.cover.src}
-                          alt={`Website design for ${n.name.toLowerCase()}`}
-                          fill
-                          sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    )}
-                    <div className="p-6">
-                      <p className="font-display-tuned text-xl font-medium text-ink">Web design for {n.name.toLowerCase()}</p>
-                      <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{n.positioning}</p>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+            <Link href="/web-design#work" className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-ink underline decoration-accent/60 underline-offset-4 hover:text-accent lg:self-auto">
+              See all our web design →
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {CLIENT_WORK.map((c) => (
+              <li key={c.name}>
+                <a
+                  href={c.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block h-full rounded-[1.4rem] border border-line bg-card p-2.5 shadow-lift transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-[1.05rem] bg-paper-2">
+                    <Image
+                      src={c.img}
+                      alt={`The ${c.name} website, built by Integrate`}
+                      fill
+                      sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw"
+                      className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-carbon px-4 py-2.5 text-[0.84rem] font-medium text-ivory opacity-0 shadow-lg transition-opacity duration-300 group-hover:opacity-100"
+                    >
+                      Visit site
+                    </span>
+                  </div>
+                  <div className="px-2.5 pb-2 pt-4">
+                    <p className="text-[1.1rem] font-semibold tracking-[-0.025em] text-ink">{c.name}</p>
+                    <p className="mt-0.5 text-[0.88rem] text-ink-3">
+                      {c.industry} · {c.built}
+                    </p>
+                    <p className="mt-2.5 font-mono text-[0.72rem] text-ink-3 transition-colors group-hover:text-ink">
+                      {c.host} ↗<span className="sr-only"> (opens in a new tab)</span>
+                    </p>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </article>
   );
