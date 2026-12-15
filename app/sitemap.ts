@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/blog";
 import { allLegalSlugs } from "@/lib/legalData";
 import { allSlugs as allNicheSlugs } from "@/lib/webDesignData";
+import { allLocationSlugs } from "@/lib/webDesignLocations";
 import { absoluteUrl } from "@/lib/site";
 import { SERVICE_HUBS } from "@/lib/serviceHubs";
 
@@ -33,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  const locations: MetadataRoute.Sitemap = allLocationSlugs().map((slug) => ({
+    url: absoluteUrl(`/web-design/${slug}`),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   const legal: MetadataRoute.Sitemap = allLegalSlugs().map((slug) => ({
     url: absoluteUrl(`/legal/${slug}`),
     changeFrequency: "yearly",
@@ -47,5 +54,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(post.heroImage ? { images: [absoluteUrl(post.heroImage)] } : {}),
   }));
 
-  return [...staticPages, ...niches, ...posts, ...legal];
+  return [...staticPages, ...niches, ...locations, ...posts, ...legal];
 }

@@ -25,9 +25,27 @@ export function organizationGraph() {
           "AI automation, lead generation and web design for trades and service businesses across the UK.",
         email: COMPANY.email,
         telephone: "+447765977085",
-        /* UK-wide: niched by trade, never by town, so no local address or
-           list of areas is asserted here. */
-        areaServed: { "@type": "Country", name: "United Kingdom" },
+        /* Office on Standishgate in Wigan (the registered office in
+           lib/legalData). Local web design pages cover the areas near it;
+           everything else is UK-wide. */
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "98 Standishgate",
+          addressLocality: "Wigan",
+          addressRegion: "Greater Manchester",
+          postalCode: "WN1 1XA",
+          addressCountry: "GB",
+        },
+        areaServed: [
+          { "@type": "City", name: "Wigan" },
+          { "@type": "City", name: "Chorley" },
+          { "@type": "City", name: "Manchester" },
+          { "@type": "City", name: "Liverpool" },
+          { "@type": "AdministrativeArea", name: "Greater Manchester" },
+          { "@type": "AdministrativeArea", name: "Lancashire" },
+          { "@type": "AdministrativeArea", name: "Merseyside" },
+          { "@type": "Country", name: "United Kingdom" },
+        ],
         knowsAbout: [
           "AI automation",
           "AI chatbots",

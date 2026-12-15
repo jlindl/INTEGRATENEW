@@ -7,6 +7,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { PreferredSourceButton } from "@/components/ui/PreferredSourceButton";
 import { NICHES } from "@/lib/webDesignData";
+import { LOCATIONS } from "@/lib/webDesignLocations";
 
 function FooterLink({ href, children, external }: { href: string; children: string; external?: boolean }) {
   const cls =
@@ -40,7 +41,7 @@ export function WebDesignFooter() {
 
       <div className="container-x">
         <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-6">
+          <div className="sm:col-span-2 lg:col-span-4">
             {/* Same lockup as the header wordmark, one size smaller. */}
             <Link
               href="/web-design"
@@ -68,6 +69,17 @@ export function WebDesignFooter() {
               {featured.map((n) => (
                 <li key={n.slug}>
                   <FooterLink href={`/web-design/${n.slug}`}>{n.name}</FooterLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Areas" className="lg:col-span-2">
+            <h3 className="eyebrow mb-5 text-halo-dim">Areas</h3>
+            <ul className="flex flex-col gap-3">
+              {LOCATIONS.map((l) => (
+                <li key={l.slug}>
+                  <FooterLink href={`/web-design/${l.slug}`}>{l.name}</FooterLink>
                 </li>
               ))}
             </ul>
