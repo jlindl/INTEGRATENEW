@@ -38,8 +38,6 @@ export type WebDesignLocation = {
   faqs: { q: string; a: string }[];
   /** Other location pages to link to, most related first. */
   related: string[];
-  /** Portfolio pieces (niche slugs from lib/webDesignData) shown on the page. */
-  showcase: string[];
 };
 
 /** What the monthly plan includes, shown as a table on every location page. */
@@ -165,7 +163,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Wigan"),
     ],
     related: ["chorley", "greater-manchester", "lancashire", "manchester", "liverpool"],
-    showcase: ["plumbers", "electricians", "builders", "kitchens", "bathroom-fitters", "accountants"],
   },
 
   /* ---- Chorley --------------------------------------------------- */
@@ -230,7 +227,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Chorley"),
     ],
     related: ["wigan", "lancashire", "greater-manchester", "manchester", "merseyside"],
-    showcase: ["builders", "joiners", "roofers", "bathroom-fitters", "painters-decorators", "kitchens"],
   },
 
   /* ---- Lancashire ------------------------------------------------ */
@@ -294,7 +290,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Lancashire"),
     ],
     related: ["chorley", "wigan", "greater-manchester", "merseyside", "manchester"],
-    showcase: ["roofers", "heating-engineers", "joiners", "builders", "electricians", "plumbers"],
   },
 
   /* ---- Greater Manchester ---------------------------------------- */
@@ -358,7 +353,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Greater Manchester"),
     ],
     related: ["manchester", "wigan", "lancashire", "chorley", "merseyside"],
-    showcase: ["electricians", "plumbers", "roofers", "heating-engineers", "accountants", "law-firms"],
   },
 
   /* ---- Manchester ------------------------------------------------ */
@@ -423,7 +417,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Manchester"),
     ],
     related: ["greater-manchester", "wigan", "liverpool", "lancashire", "chorley"],
-    showcase: ["kitchens", "ecommerce", "dental-practices", "law-firms", "recruiters", "accountants"],
   },
 
   /* ---- Liverpool ------------------------------------------------- */
@@ -486,7 +479,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Liverpool"),
     ],
     related: ["merseyside", "manchester", "wigan", "lancashire", "greater-manchester"],
-    showcase: ["kitchens", "ecommerce", "electricians", "plumbers", "dental-practices", "painters-decorators"],
   },
 
   /* ---- Merseyside ------------------------------------------------ */
@@ -550,7 +542,6 @@ export const LOCATIONS: WebDesignLocation[] = [
       ...sharedFaqs("Merseyside"),
     ],
     related: ["liverpool", "wigan", "lancashire", "manchester", "greater-manchester"],
-    showcase: ["plumbers", "roofers", "builders", "heating-engineers", "kitchens", "electricians"],
   },
 ];
 
