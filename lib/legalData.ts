@@ -13,7 +13,7 @@
  * looking finished when it still needs your details.
  */
 
-import { AREAS, BUILT_BY, FREE_REVISIONS, MAX_PAGES, PLAN_MONTHLY, TERMS_SLUG, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
+import { AREAS, BUILT_BY, DRAWN_BY, REPLY_DAYS, FREE_REVISIONS, MAX_PAGES, PLAN_MONTHLY, TERMS_SLUG, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
 
 export const COMPANY = {
   name: "Integrate AI Solutions Limited",
@@ -476,14 +476,15 @@ const freeWebsiteTerms: LegalDoc = {
     {
       heading: "2. Who can apply",
       blocks: [
-        p(`Any business based in ${AREA_LIST}, whatever its size or trade. You must be allowed to apply on the business's behalf. Each business can be entered once.`),
+        p(`Any business based in ${AREA_LIST}, whatever its size or trade. You must be 18 or over and allowed to apply on the business's behalf. Each business can be entered once.`),
+        p("Integrate's directors and staff, and their immediate families, can't apply."),
       ],
     },
     {
       heading: "3. How to apply",
       blocks: [
         p(
-          "Fill in every step of the form at integrate-tech.co.uk/free-website. It's free to apply and you don't need to buy anything. Applications close at 23:59 on 1 February 2027. Applications that are late or unfinished won't go into the draw.",
+          "Fill in the form at integrate-tech.co.uk/free-website and send it on the last step. You can leave optional questions blank. It's free to apply and you don't need to buy anything. Applications close at 23:59 on 1 February 2027. Applications that are late or unfinished won't go into the draw.",
         ),
         p("Whether you want our monthly plan, and whether you agree to marketing, makes no difference to your chances."),
       ],
@@ -492,9 +493,9 @@ const freeWebsiteTerms: LegalDoc = {
       heading: "4. How winners are picked",
       blocks: [
         p(
-          `Once applications have closed, we draw ${TOTAL_BUILDS} winners at random from all the eligible applications, using a computer process that picks at random. We keep a record of the draw.`,
+          `After applications close, and by ${DRAWN_BY} 2027, we draw ${TOTAL_BUILDS} winners at random from all the eligible applications, using a computer process that picks at random. We keep a record of the draw.`,
         ),
-        p("We contact winners using the phone number and email address on their application. If we've made reasonable efforts and can't reach a winner, or they turn the website down, we may draw another business in their place."),
+        p(`We contact winners by ${DRAWN_BY} 2027, using both the phone number and the email address on their application. Winners have ${REPLY_DAYS} days from when we first contact them to reply and accept. If a winner doesn't reply in that time, or turns the website down, we draw another business at random in their place, and the same ${REPLY_DAYS} days apply to them.`),
         p(
           `We'll share the winners' business names and areas with anyone who asks at ${COMPANY.email}. If you win and don't want yours shared, tell us and we'll leave it out, though we may have to give it to the Advertising Standards Authority if it asks.`,
         ),
@@ -533,7 +534,7 @@ const freeWebsiteTerms: LegalDoc = {
     {
       heading: "8. When websites are built",
       blocks: [
-        p(`We build all ${TOTAL_BUILDS} websites by ${BUILT_BY} 2027. To do that, we need winners to reply to us and send what we ask for, such as their logo, photos and wording, as soon as they can.`),
+        p(`We build all ${TOTAL_BUILDS} websites by ${BUILT_BY} 2027. To do that, we need winners to send us what we ask for, such as their logo, photos and wording. We'll give you a date to send it by when you accept. If we don't have it by that date, you lose your place and we can draw another business instead.`),
         p("You must have the right to use anything you send us for your website."),
       ],
     },
@@ -556,6 +557,7 @@ const freeWebsiteTerms: LegalDoc = {
     {
       heading: "11. General",
       blocks: [
+        p("The offer isn't sponsored, endorsed or run by Facebook, Instagram or Meta, and has no connection with them. By applying, you release Meta from any responsibility for it."),
         p("We may turn down an application that breaks these terms or is dishonest. If something outside our control means we have to change or cancel the offer, we'll say so on the offer page and treat applicants fairly."),
         p("Nothing in these terms limits any liability that can't be limited by law. These terms are governed by the law of England and Wales."),
       ],

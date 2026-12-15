@@ -23,7 +23,7 @@ import { track } from "@/lib/gtag";
 import { metaServerContext, metaSetUserData, metaTrack, newMetaEventId } from "@/lib/metaPixel";
 import { RollArrow } from "@/components/free-website-2027/RollArrow";
 import { isUkPhone, toE164 } from "@/lib/blackFriday";
-import { APPLIED_TAG, AREAS_TEXT, LEAD_SOURCE, LEAD_TAG, MARKETING_CONSENT_TEXT, MARKETING_TAG, PLAN_MONTHLY, TERMS_PATH, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
+import { APPLIED_TAG, AREAS_TEXT, DRAWN_BY, LEAD_SOURCE, LEAD_TAG, MARKETING_CONSENT_TEXT, MARKETING_TAG, PLAN_MONTHLY, REPLY_DAYS, TERMS_PATH, TOTAL_BUILDS } from "@/lib/freeWebsite2027";
 
 const WEBSITE_OPTIONS = ["Yes", "No"] as const;
 type WebsiteAnswer = (typeof WEBSITE_OPTIONS)[number] | "";
@@ -352,7 +352,7 @@ export function ApplyForm() {
           Application received.
         </h3>
         <p className="mt-2 text-[1.05rem] leading-relaxed text-ink-2">
-          Thanks, you&apos;re in the draw. We pick the {TOTAL_BUILDS} winners at random once applications close, and we&apos;ll be in touch if you&apos;re one of them.
+          Thanks, you&apos;re in the draw. We pick the {TOTAL_BUILDS} winners at random and contact them by {DRAWN_BY}. If you&apos;re one of them you&apos;ll have {REPLY_DAYS} days to reply, so keep an eye on your phone and email.
         </p>
       </div>
     );

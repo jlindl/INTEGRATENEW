@@ -16,10 +16,12 @@ import {
   AREAS_TEXT,
   BUILT_BY,
   CLOSES,
+  DRAWN_BY,
   FREE_REVISIONS,
   PAGE_PATH,
   MAX_PAGES,
   PLAN_MONTHLY,
+  REPLY_DAYS,
   TERMS_PATH,
   TOTAL_BUILDS,
   applyState,
@@ -70,13 +72,13 @@ export const metadata: Metadata = {
 
 const STEPS: { n: string; title: string; body: string }[] = [
   { n: "01", title: `Apply by ${CLOSES}.`, body: "Tell us about your business. It takes a couple of minutes." },
-  { n: "02", title: `We pick ${TOTAL_BUILDS} at random.`, body: "Once applications close, we draw the winners and get in touch." },
+  { n: "02", title: `We pick ${TOTAL_BUILDS} at random.`, body: `We draw the winners and get in touch with them by ${DRAWN_BY}.` },
   { n: "03", title: `Built by ${BUILT_BY}.`, body: "We design and build your new website, free." },
 ];
 
 const GET: { title: string; body: string; tag: string }[] = [
   { title: "A new website", body: `Up to ${MAX_PAGES} pages, designed and built for your business at no cost, with ${FREE_REVISIONS === 1 ? "one free round" : `${FREE_REVISIONS} free rounds`} of changes.`, tag: "Free" },
-  { title: "Ready by February", body: `Every one of the ${TOTAL_BUILDS} sites is built by ${BUILT_BY}.`, tag: "2027" },
+  { title: "Ready by the end of February", body: `All ${TOTAL_BUILDS} websites are designed and built by then.`, tag: "2027" },
   {
     title: "Optional aftercare",
     body: `Want us to look after it? Hosting, maintenance and unlimited changes each month for £${PLAN_MONTHLY}, with no minimum term.`,
@@ -100,8 +102,8 @@ const FAQS = [
   { q: "How do you pick the winners?", a: `At random, from every business that finishes the form before applications close. Your answers don't affect your chances.` },
   { q: "Who can apply?", a: `Any business in ${AREAS_TEXT}, whatever its size or trade.` },
   { q: "Do I need a website already?", a: "No. We can build you one from scratch or rebuild the one you have." },
-  { q: "When will I hear back?", a: `Applications close ${CLOSES}. We draw the ${TOTAL_BUILDS} winners after that and get in touch with them.` },
-  { q: "When will my website be ready?", a: `Every site is built by ${BUILT_BY}.` },
+  { q: "When will I hear back?", a: `Applications close ${CLOSES}. We draw the ${TOTAL_BUILDS} winners and contact them by ${DRAWN_BY}. Winners have ${REPLY_DAYS} days to reply before we draw someone else.` },
+  { q: "When will my website be ready?", a: `By ${BUILT_BY}. We'll give you a date to send us your logo, photos and wording, and you'll need to meet it to keep your place.` },
 ];
 
 /* ---------------------------------------------------------------- Styles */
@@ -381,7 +383,7 @@ function Apply() {
             Apply for your <span className="bf-em">free website.</span>
           </h2>
           <p className="mt-5 max-w-[44ch] leading-relaxed text-ink-2">
-            Tell us about your business. Applications close {CLOSES}, then we draw the {TOTAL_BUILDS} winners at random.
+            Tell us about your business. Applications close {CLOSES} and we draw the {TOTAL_BUILDS} winners at random by {DRAWN_BY}.
           </p>
         </div>
         <ApplyForm />

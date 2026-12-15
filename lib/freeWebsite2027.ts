@@ -32,6 +32,10 @@ export const DEADLINE_MS = Date.parse(DEADLINE_ISO);
 /** Plain-English dates used in the copy. */
 export const CLOSES = "1 February";
 export const BUILT_BY = "the end of February";
+/** Winners are drawn and contacted by this date (confirmed by Jack, 15 Dec 2026). */
+export const DRAWN_BY = "5 February";
+/** Days a winner has to reply before another business can be drawn. */
+export const REPLY_DAYS = 3;
 
 /** GoHighLevel tag and source for applications. */
 export const LEAD_TAG = "free-website-2027";
