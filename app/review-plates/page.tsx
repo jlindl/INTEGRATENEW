@@ -25,9 +25,9 @@ import type { LinkKind } from "@/lib/tap/types";
  */
 
 const PATH = "/review-plates";
-const TITLE = "NFC Google review plates for UK businesses | Integrate";
+const TITLE = "Google review plates for UK businesses: NFC, tap to review | Integrate";
 const DESCRIPTION =
-  "NFC review plates for UK businesses. Customers tap with their phone and land on your Google reviews. Set up in a minute, no app needed.";
+  "Google review plates for UK trades and local businesses. Customers tap the NFC plate with their phone and land on your Google reviews. No app needed.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -258,14 +258,14 @@ function Hero() {
               id="review-plates-heading"
               className="font-display-tuned mt-6 text-[clamp(2.5rem,6.2vw,5.1rem)] font-medium leading-[1.03] text-ink"
             >
-              Google reviews,{" "}
+              Google review plates,{" "}
               <br />
               <span className={accentWord}>one tap away.</span>
             </h1>
           </Reveal>
           <Reveal as="p" delay={0.16} className="mt-7 max-w-[48ch] text-lg leading-relaxed text-ink-2 md:text-xl">
-            Integrate Tap review plates sit on your counter, your desk or in
-            your van. A customer holds their phone near one and your Google
+            Integrate Tap Google review plates are small NFC plates for your
+            counter, your desk or your van. A customer holds their phone near one and your Google
             review form opens. No app, no QR code to line up, nothing to type.
           </Reveal>
           <Reveal delay={0.24} className="mt-10 flex flex-wrap items-center gap-4">
