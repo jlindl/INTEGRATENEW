@@ -23,8 +23,8 @@ export const COMPANY = {
   site: "integrate-tech.co.uk",
   companyNumber: "17340859",
   registeredOffice: "98 Standishgate, Wigan WN1 1XA",
-  /* Still to confirm before launch. */
-  icoNumber: "[ICO registration number]",
+  /* ICO register of fee payers, registered 12 November 2026, renews by 11 November 2027. */
+  icoNumber: "ZC301113",
 } as const;
 
 export type LegalBlock =
