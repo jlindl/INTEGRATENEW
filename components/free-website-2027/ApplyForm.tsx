@@ -274,7 +274,7 @@ export function ApplyForm() {
           .join("\n"),
         source: LEAD_SOURCE,
         tags: marketing ? [LEAD_TAG, MARKETING_TAG] : [LEAD_TAG],
-        company_website: honeypotRef.current?.value ?? "",
+        hp_check: honeypotRef.current?.value ?? "",
       });
       answersToken.current = json.answersToken;
       // Unticked after saving: take the tag back off, so nobody is marketed to by mistake.
@@ -331,7 +331,7 @@ export function ApplyForm() {
           message,
           source: LEAD_SOURCE,
           tags: marketing ? [LEAD_TAG, APPLIED_TAG, MARKETING_TAG] : [LEAD_TAG, APPLIED_TAG],
-          company_website: honeypotRef.current?.value ?? "",
+          hp_check: honeypotRef.current?.value ?? "",
         });
       }
       track("application_complete", { form: "free_website_2027", has_website: website, wants_plan: plan });
@@ -392,10 +392,10 @@ export function ApplyForm() {
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate onFocus={onStart} className="scroll-mt-24 rounded-[1.4rem] border border-line bg-card p-5 shadow-float sm:p-7">
       {/* Honeypot: hidden from people, filled in by bots. */}
-      <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
+      <div aria-hidden="true" className="hidden">
         <label>
-          Company website
-          <input ref={honeypotRef} type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
+          Leave this empty
+          <input ref={honeypotRef} type="text" name="hp_check" tabIndex={-1} autoComplete="off" data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other" defaultValue="" />
         </label>
       </div>
 

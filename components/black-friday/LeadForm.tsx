@@ -143,7 +143,7 @@ export function LeadForm() {
           message,
           source: LEAD_SOURCE,
           tags: [LEAD_TAG],
-          company_website: honeypotRef.current?.value ?? "",
+          hp_check: honeypotRef.current?.value ?? "",
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -179,10 +179,10 @@ export function LeadForm() {
   return (
     <form onSubmit={handleSubmit} noValidate onFocus={onStart} className="rounded-[1.4rem] border border-line bg-card p-5 shadow-float sm:p-7">
       {/* Honeypot: hidden from people, filled in by bots. */}
-      <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
+      <div aria-hidden="true" className="hidden">
         <label>
-          Company website
-          <input ref={honeypotRef} type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
+          Leave this empty
+          <input ref={honeypotRef} type="text" name="hp_check" tabIndex={-1} autoComplete="off" data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other" defaultValue="" />
         </label>
       </div>
 

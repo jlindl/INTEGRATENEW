@@ -300,7 +300,7 @@ export function TradesLeadForm({ config = TRADES_FORM }: { config?: LeadFormConf
         tags: ["book-a-call", config.startedTag],
         message: utm.current.length ? `Ad: ${utm.current.join(", ")}` : undefined,
         source: SOURCE,
-        company_website: honeypotRef.current?.value ?? "",
+        hp_check: honeypotRef.current?.value ?? "",
       }),
     });
     const json = await res.json().catch(() => ({}));
@@ -343,7 +343,7 @@ export function TradesLeadForm({ config = TRADES_FORM }: { config?: LeadFormConf
           primaryFocus: config.primaryFocus,
           message: [`Business: ${contact.business.trim()}`, utm.current.length ? `Ad: ${utm.current.join(", ")}` : ""].filter(Boolean).join("\n"),
           source: SOURCE,
-          company_website: honeypotRef.current?.value ?? "",
+          hp_check: honeypotRef.current?.value ?? "",
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -475,10 +475,10 @@ export function TradesLeadForm({ config = TRADES_FORM }: { config?: LeadFormConf
       ) : (
         <div>
           {/* Honeypot: hidden from people, filled in by bots. */}
-          <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px]">
+          <div aria-hidden="true" className="hidden">
             <label>
-              Company website
-              <input ref={honeypotRef} type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
+              Leave this empty
+              <input ref={honeypotRef} type="text" name="hp_check" tabIndex={-1} autoComplete="off" data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other" defaultValue="" />
             </label>
           </div>
 
