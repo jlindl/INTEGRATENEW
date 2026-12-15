@@ -244,6 +244,21 @@ export function ApplyForm() {
       .filter(Boolean)
       .join("\n");
 
+  /** The same answers one by one, for their own fields in GHL. */
+  const answerFields = () => ({
+    business: f.business.trim(),
+    town: f.town.trim(),
+    does: f.does.trim(),
+    website,
+    inspo: f.inspo.trim(),
+    colours: f.colours.trim(),
+    socials: f.socials.trim(),
+    plan,
+    extra: f.extra.trim(),
+    marketing: marketing ? "Yes" : "No",
+    ad: utm.current.join(", "),
+  });
+
   async function post(url: string, body: unknown) {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
@@ -317,7 +332,7 @@ export function ApplyForm() {
     const c = contact();
     try {
       if (answersToken.current) {
-        await post("/api/free-website-answers", { answersToken: answersToken.current, message });
+        await post("/api/free-website-answers", { answersToken: answersToken.current, message, answers: answerFields() });
       } else {
         // Webhook route: no token, so send the whole application again. The
         // Lead event already fired at step 1, so no Meta data this time.
