@@ -21,6 +21,7 @@ import {
   PAGE_PATH,
   MAX_PAGES,
   PLAN_MONTHLY,
+  PRESS,
   REPLY_DAYS,
   TERMS_PATH,
   TOTAL_BUILDS,
@@ -246,6 +247,37 @@ function Hero() {
         </div>
         <KeyFacts />
       </div>
+    </section>
+  );
+}
+
+/** Outlets that have run the story. Each card opens the article. */
+function Press() {
+  return (
+    <section id="press" aria-labelledby="press-title" className={`${wrap} pb-8 lg:pb-12`}>
+      <h2 id="press-title" className={eyebrow}>
+        As seen in
+      </h2>
+      <ul className="mt-4 grid gap-4 md:grid-cols-2">
+        {PRESS.map((p, i) => (
+          <R as="li" key={p.url} delay={0.06 * i}>
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener"
+              data-light
+              className="fw-light group block h-full rounded-[1.4rem] border border-line bg-card p-6 shadow-lift transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7"
+            >
+              <p className="text-[1.4rem] font-bold tracking-[-0.035em] text-ink">{p.outlet}</p>
+              <p className="mt-2 leading-relaxed text-ink-2">{p.headline}</p>
+              <p className="mt-4 font-mono text-[0.72rem] text-ink-3 transition-colors group-hover:text-ink">
+                Read the story <RollArrow char="↗" up />
+                <span className="sr-only">(opens in a new tab)</span>
+              </p>
+            </a>
+          </R>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -482,6 +514,7 @@ function OpenPage() {
       <Header open />
       <main id="main" className="overflow-x-clip">
         <Hero />
+        <Press />
         <WhatYouGet />
         <OurWork />
         <HowItWorks />
