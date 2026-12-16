@@ -48,6 +48,20 @@ export const MARKETING_TAG = "free-website-2027-marketing-yes";
 /** The exact wording people tick, saved on the contact as the record of consent. */
 export const MARKETING_CONSENT_TEXT = "I'd like Integrate to send me tips and offers by email, phone, text or WhatsApp.";
 
+/** Press coverage. Only outlets that have published the story, linked to the live article. */
+export const PRESS: { outlet: string; headline: string; url: string }[] = [
+  {
+    outlet: "Prolific North",
+    headline: "Entrepreneurial former AJ Bell pair offer North West SMEs free New Year website build",
+    url: "https://www.prolificnorth.co.uk/news/entrepreneurial-former-aj-bell-pair-offer-north-west-smes-free-new-year-website-build/",
+  },
+  {
+    outlet: "Lancashire Evening Post",
+    headline: "Two 21-year-olds from Chorley and Parbold offer 27 small businesses free websites",
+    url: "https://www.lep.co.uk/your-world/chorley-and-parbold-lads-both-21-giving-27-small-businesses-a-free-website-9509748",
+  },
+];
+
 export const PAGE_PATH = "/free-website";
 export const TERMS_SLUG = "27-for-2027";
 export const TERMS_PATH = `/legal/${TERMS_SLUG}`;
