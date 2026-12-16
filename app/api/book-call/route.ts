@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { readMetaContext, sendMetaLead } from "@/lib/metaCapi";
 import { signContactId } from "@/lib/leadAnswers";
-import { LEAD_TAG } from "@/lib/freeWebsite2027";
+import { LEAD_TAG, MARKETING_TAG } from "@/lib/freeWebsite2027";
 
 /**
  * POST /api/book-call — receives the "Book a call" form and forwards the lead
@@ -108,6 +108,31 @@ async function forwardToWebhook(webhookUrl: string, lead: Lead) {
   if (!res.ok) throw new Error(`GHL webhook responded ${res.status}`);
 }
 
+/**
+ * Tags already on this person's contact. GoHighLevel's upsert replaces a
+ * contact's tags with the ones it is sent, so these are sent back along with
+ * the new ones. Best-effort: if the lookup fails the lead is still saved.
+ */
+async function existingTags(token: string, locationId: string, lead: Lead): Promise<string[]> {
+  const query = new URLSearchParams({ locationId });
+  if (lead.email) query.set("email", lead.email);
+  if (lead.phone) query.set("number", lead.phone);
+  try {
+    const res = await fetch(`${GHL_API_BASE}/contacts/search/duplicate?${query}`, {
+      headers: { Authorization: `Bearer ${token}`, Version: GHL_API_VERSION, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) throw new Error(`GHL responded ${res.status}`);
+    const json = (await res.json()) as { contact?: { tags?: unknown } | null };
+    const tags = json?.contact?.tags;
+    return Array.isArray(tags) ? tags.filter((t): t is string => typeof t === "string") : [];
+  } catch (err) {
+    console.warn("[book-call] could not read existing tags, so any the contact had may be replaced:", err);
+    return [];
+  }
+}
+
 async function upsertContact(token: string, locationId: string, lead: Lead) {
   const [firstName, ...rest] = lead.name.trim().split(/\s+/);
   // Forms that name their own tags replace the default; otherwise this is a
@@ -118,6 +143,13 @@ async function upsertContact(token: string, locationId: string, lead: Lead) {
   const tags = lead.tags?.length ? [...lead.tags] : defaults;
   if (lead.interest) tags.push(lead.interest);
   if (lead.offerTag) tags.push(lead.offerTag);
+
+  // Keep what's already on the contact. The exception is the marketing tag on a
+  // new 27 for 2027 application: the box on this application decides that.
+  for (const tag of await existingTags(token, locationId, lead)) {
+    if (tag === MARKETING_TAG && tags.includes(LEAD_TAG)) continue;
+    if (!tags.includes(tag)) tags.push(tag);
+  }
 
   const res = await postJson(
     `${GHL_API_BASE}/contacts/upsert`,
