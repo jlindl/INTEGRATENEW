@@ -52,6 +52,12 @@ const nextConfig: NextConfig = {
         // bathroom fitters each have one strong lead generation page instead of two thin ones.
         { source: "/blog/kitchen-fitting-leads-in-accrington", destination: "/blog/lead-generation-for-kitchen-fitters", permanent: true },
         { source: "/blog/automation-for-bathroom-fitters-that-chases-quotes-for-you", destination: "/blog/lead-generation-for-bathroom-fitters", permanent: true },
+        // Town posts merged into the trade guide they competed with in Search Console (17 Dec 2026):
+        // the useful local detail moved across as a section on the guide, so each trade has one page.
+        { source: "/blog/loft-conversion-leads-in-burnley-a-practical-guide", destination: "/blog/how-to-get-more-loft-conversion-leads", permanent: true },
+        { source: "/blog/marketing-for-loft-conversion-specialists-in-chorley", destination: "/blog/how-to-get-more-loft-conversion-leads", permanent: true },
+        { source: "/blog/marketing-for-window-and-door-installers-in-morecambe", destination: "/blog/lead-generation-for-window-and-door-installers-that-works", permanent: true },
+        { source: "/blog/marketing-for-fencing-contractors-in-st-helens", destination: "/blog/how-to-get-more-fencing-leads-that-actually-turn-into-jobs", permanent: true },
       ]);
   },
 };
